@@ -186,6 +186,30 @@
       color: #8fa0c0;
     }
 
+    /* PCでウィンドウの高さが低い場合の衝突対策:
+       左パネルが凡例に重なって「電車視点」等が隠れないよう、
+       パネルは凡例の手前で止めて内部スクロールさせる */
+    @media (min-width: 769px) {
+      #control-panel {
+        /* 140px=上下マージン+凡例(クレジット)の高さ、35px=パネル自身の内側余白と枠線 */
+        max-height: calc(100vh - 140px - 35px);
+        overflow-y: auto;
+      }
+    }
+
+    /* さらに低い画面では凡例の操作説明を畳み、クレジット表記だけ残す */
+    @media (min-width: 769px) and (max-height: 850px) {
+      #legend div:not(.credit) {
+        display: none;
+      }
+
+      #legend .credit {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: none;
+      }
+    }
+
     /* ===== 駅情報サイドパネル ===== */
     /* 画面右端に固定。パネルの外側はそのまま3D操作(OrbitControls)ができる */
     #station-panel {
