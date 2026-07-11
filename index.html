@@ -502,7 +502,8 @@
     const clock = new THREE.Clock();
 
     // 背景色(夜間モード切り替えと起動時の両方で使う)
-    const NIGHT_BG = 0x05050a;
+    // 夜間は真っ黒(0x05050a)だと発光が眩しすぎたため、昼(0x1c2440)との中間の明るさにしている
+    const NIGHT_BG = 0x101425;
     const DAY_BG = 0x1c2440;
     let followTrainIndex = -1;               // -1: 自由視点 / それ以外: trains のindex
     const savedCamPos = new THREE.Vector3(); // 追従モード解除時の復帰用
@@ -664,7 +665,7 @@
       composer.addPass(new THREE.RenderPass(scene, camera));
       bloomPass = new THREE.UnrealBloomPass(
         new THREE.Vector2(window.innerWidth, window.innerHeight),
-        1.4,   // strength
+        0.7,   // strength (1.4だと眩しすぎたため、昼モード(0)との中間に抑えた)
         0.4,   // radius
         0.15   // threshold
       );
