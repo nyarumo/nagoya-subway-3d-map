@@ -1,0 +1,1372 @@
+[
+  {
+    "id": "TAKABATA",
+    "name_ja": "高畑",
+    "name_en": "Takabata",
+    "reading": "たかばた",
+    "latitude": 35.139055,
+    "longitude": 136.853414,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": -8.0
+      }
+    ]
+  },
+  {
+    "id": "HATTA",
+    "name_ja": "八田",
+    "name_en": "Hatta",
+    "reading": "はった",
+    "latitude": 35.148615,
+    "longitude": 136.853227,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": -9.0
+      }
+    ]
+  },
+  {
+    "id": "IWATSUKA",
+    "name_ja": "岩塚",
+    "name_en": "Iwatsuka",
+    "reading": "いわつか",
+    "latitude": 35.157841,
+    "longitude": 136.854377,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": -10.0
+      }
+    ]
+  },
+  {
+    "id": "NAKAMURA_KOEN",
+    "name_ja": "中村公園",
+    "name_en": "Nakamura Koen",
+    "reading": "なかむらこうえん",
+    "latitude": 35.16775,
+    "longitude": 136.854877,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": -11.0
+      }
+    ]
+  },
+  {
+    "id": "NAKAMURA_NISSEKI",
+    "name_ja": "中村日赤",
+    "name_en": "Nakamura Nisseki",
+    "reading": "なかむらにっせき",
+    "latitude": 35.172778,
+    "longitude": 136.862267,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": -10.0
+      }
+    ]
+  },
+  {
+    "id": "HONJIN",
+    "name_ja": "本陣",
+    "name_en": "Honjin",
+    "reading": "ほんじん",
+    "latitude": 35.177,
+    "longitude": 136.867145,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": -9.0
+      }
+    ]
+  },
+  {
+    "id": "KAMEJIMA",
+    "name_ja": "亀島",
+    "name_en": "Kamejima",
+    "reading": "かめじま",
+    "latitude": 35.177551,
+    "longitude": 136.877564,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": -12.0
+      }
+    ]
+  },
+  {
+    "id": "NAGOYA",
+    "name_ja": "名古屋",
+    "name_en": "Nagoya",
+    "reading": "なごや",
+    "latitude": 35.170915,
+    "longitude": 136.881537,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": -15.0
+      },
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -24.0
+      }
+    ]
+  },
+  {
+    "id": "FUSHIMI",
+    "name_ja": "伏見",
+    "name_en": "Fushimi",
+    "reading": "ふしみ",
+    "latitude": 35.168536,
+    "longitude": 136.899081,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": -10.0
+      },
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": -18.0
+      }
+    ]
+  },
+  {
+    "id": "SAKAE",
+    "name_ja": "栄",
+    "name_en": "Sakae",
+    "reading": "さかえ",
+    "latitude": 35.169744,
+    "longitude": 136.908206,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": -9.0
+      },
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -17.0
+      }
+    ]
+  },
+  {
+    "id": "SHIN_SAKAE_MACHI",
+    "name_ja": "新栄町",
+    "name_en": "Shinsakae-machi",
+    "reading": "しんさかえまち",
+    "latitude": 35.170278,
+    "longitude": 136.920278,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": -11.0
+      }
+    ]
+  },
+  {
+    "id": "CHIKUSA",
+    "name_ja": "千種",
+    "name_en": "Chikusa",
+    "reading": "ちくさ",
+    "latitude": 35.170139,
+    "longitude": 136.930419,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": -12.0
+      }
+    ]
+  },
+  {
+    "id": "IMAIKE",
+    "name_ja": "今池",
+    "name_en": "Imaike",
+    "reading": "いまいけ",
+    "latitude": 35.170068,
+    "longitude": 136.936647,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": -13.0
+      },
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -23.0
+      }
+    ]
+  },
+  {
+    "id": "IKESHITA",
+    "name_ja": "池下",
+    "name_en": "Ikeshita",
+    "reading": "いけした",
+    "latitude": 35.16782,
+    "longitude": 136.946026,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": -11.0
+      }
+    ]
+  },
+  {
+    "id": "KAKUOZAN",
+    "name_ja": "覚王山",
+    "name_en": "Kakuozan",
+    "reading": "かくおうざん",
+    "latitude": 35.16662,
+    "longitude": 136.952922,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": -12.0
+      }
+    ]
+  },
+  {
+    "id": "MOTOYAMA",
+    "name_ja": "本山",
+    "name_en": "Motoyama",
+    "reading": "もとやま",
+    "latitude": 35.163621,
+    "longitude": 136.963754,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": -14.0
+      },
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -20.0
+      }
+    ]
+  },
+  {
+    "id": "HIGASHIYAMA_KOEN",
+    "name_ja": "東山公園",
+    "name_en": "Higashiyama Koen",
+    "reading": "ひがしやまこうえん",
+    "latitude": 35.160526,
+    "longitude": 136.972932,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": -13.0
+      }
+    ]
+  },
+  {
+    "id": "HOSHIGAOKA",
+    "name_ja": "星ヶ丘",
+    "name_en": "Hoshigaoka",
+    "reading": "ほしがおか",
+    "latitude": 35.162631,
+    "longitude": 136.985554,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": -10.0
+      }
+    ]
+  },
+  {
+    "id": "ISSHA",
+    "name_ja": "一社",
+    "name_en": "Issha",
+    "reading": "いっしゃ",
+    "latitude": 35.16829,
+    "longitude": 136.995985,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": -8.0
+      }
+    ]
+  },
+  {
+    "id": "KAMIYASHIRO",
+    "name_ja": "上社",
+    "name_en": "Kamiyashiro",
+    "reading": "かみやしろ",
+    "latitude": 35.173514,
+    "longitude": 137.006682,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": 7.0
+      }
+    ]
+  },
+  {
+    "id": "HONGO",
+    "name_ja": "本郷",
+    "name_en": "Hongo",
+    "reading": "ほんごう",
+    "latitude": 35.175376,
+    "longitude": 137.013476,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": 7.0
+      }
+    ]
+  },
+  {
+    "id": "FUJIGAOKA",
+    "name_ja": "藤が丘",
+    "name_en": "Fujigaoka",
+    "reading": "ふじがおか",
+    "latitude": 35.182513,
+    "longitude": 137.02139,
+    "lines": [
+      {
+        "line_id": "H",
+        "line_name": "東山線",
+        "depth": 8.0
+      }
+    ]
+  },
+  {
+    "id": "TAIKO_DORI",
+    "name_ja": "太閤通",
+    "name_en": "Taiko-dori",
+    "reading": "たいこうどおり",
+    "latitude": 35.167621,
+    "longitude": 136.873243,
+    "lines": [
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -20.0
+      }
+    ]
+  },
+  {
+    "id": "KOKUSAI_CENTER",
+    "name_ja": "国際センター",
+    "name_en": "Kokusai Center",
+    "reading": "こくさいせんたー",
+    "latitude": 35.171836,
+    "longitude": 136.890651,
+    "lines": [
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -18.0
+      }
+    ]
+  },
+  {
+    "id": "MARUNOUCHI",
+    "name_ja": "丸の内",
+    "name_en": "Marunouchi",
+    "reading": "まるのうち",
+    "latitude": 35.17281,
+    "longitude": 136.899452,
+    "lines": [
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -21.0
+      },
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": -14.0
+      }
+    ]
+  },
+  {
+    "id": "HISAYA_ODORI",
+    "name_ja": "久屋大通",
+    "name_en": "Hisaya-odori",
+    "reading": "ひさやおおどおり",
+    "latitude": 35.17303,
+    "longitude": 136.908333,
+    "lines": [
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -22.0
+      },
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -15.0
+      }
+    ]
+  },
+  {
+    "id": "TAKAOKA",
+    "name_ja": "高岳",
+    "name_en": "Takaoka",
+    "reading": "たかおか",
+    "latitude": 35.17185,
+    "longitude": 136.918111,
+    "lines": [
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -16.0
+      }
+    ]
+  },
+  {
+    "id": "KURUMAMICHI",
+    "name_ja": "車道",
+    "name_en": "Kurumamichi",
+    "reading": "くるまみち",
+    "latitude": 35.17105,
+    "longitude": 136.929555,
+    "lines": [
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -15.0
+      }
+    ]
+  },
+  {
+    "id": "FUKIAGE",
+    "name_ja": "吹上",
+    "name_en": "Fukiage",
+    "reading": "ふきあげ",
+    "latitude": 35.158846,
+    "longitude": 136.935223,
+    "lines": [
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -18.0
+      }
+    ]
+  },
+  {
+    "id": "GOKISO",
+    "name_ja": "御器所",
+    "name_en": "Gokiso",
+    "reading": "ごきそ",
+    "latitude": 35.149521,
+    "longitude": 136.93381,
+    "lines": [
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -20.0
+      },
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": -16.0
+      }
+    ]
+  },
+  {
+    "id": "SAKURAYAMA",
+    "name_ja": "桜山",
+    "name_en": "Sakurayama",
+    "reading": "さくらやま",
+    "latitude": 35.140215,
+    "longitude": 136.933267,
+    "lines": [
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -19.0
+      }
+    ]
+  },
+  {
+    "id": "MIZUHO_KUYAKUSHO",
+    "name_ja": "瑞穂区役所",
+    "name_en": "Mizuho Kuyakusho",
+    "reading": "みずほくやくしょ",
+    "latitude": 35.132028,
+    "longitude": 136.934441,
+    "lines": [
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -18.0
+      }
+    ]
+  },
+  {
+    "id": "MIZUHO_UNDOJO_NISHI",
+    "name_ja": "瑞穂運動場西",
+    "name_en": "Mizuho Undojo Nishi",
+    "reading": "みずほうんどうじょうにし",
+    "latitude": 35.124996,
+    "longitude": 136.935491,
+    "lines": [
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -17.0
+      }
+    ]
+  },
+  {
+    "id": "ARATAMABASHI",
+    "name_ja": "新瑞橋",
+    "name_en": "Aratama-bashi",
+    "reading": "あらたまばし",
+    "latitude": 35.117743,
+    "longitude": 136.936602,
+    "lines": [
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -20.0
+      },
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -14.0
+      }
+    ]
+  },
+  {
+    "id": "SAKURA_HONMACHI",
+    "name_ja": "桜本町",
+    "name_en": "Sakura-hommachi",
+    "reading": "さくらほんまち",
+    "latitude": 35.109217,
+    "longitude": 136.93681,
+    "lines": [
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -16.0
+      }
+    ]
+  },
+  {
+    "id": "TSURUSATO",
+    "name_ja": "鶴里",
+    "name_en": "Tsurusato",
+    "reading": "つるさと",
+    "latitude": 35.105582,
+    "longitude": 136.944389,
+    "lines": [
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -15.0
+      }
+    ]
+  },
+  {
+    "id": "NONAMI",
+    "name_ja": "野並",
+    "name_en": "Nonami",
+    "reading": "のなみ",
+    "latitude": 35.102627,
+    "longitude": 136.954914,
+    "lines": [
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -14.0
+      }
+    ]
+  },
+  {
+    "id": "NARUKO_KITA",
+    "name_ja": "鳴子北",
+    "name_en": "Narukokita",
+    "reading": "なるこきた",
+    "latitude": 35.10261,
+    "longitude": 136.965501,
+    "lines": [
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -13.0
+      }
+    ]
+  },
+  {
+    "id": "AIOIYAMA",
+    "name_ja": "相生山",
+    "name_en": "Aioiyama",
+    "reading": "あいおいやま",
+    "latitude": 35.102474,
+    "longitude": 136.976938,
+    "lines": [
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -12.0
+      }
+    ]
+  },
+  {
+    "id": "KAMISAWA",
+    "name_ja": "神沢",
+    "name_en": "Kamisawa",
+    "reading": "かみさわ",
+    "latitude": 35.098422,
+    "longitude": 136.989629,
+    "lines": [
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -13.0
+      }
+    ]
+  },
+  {
+    "id": "TOKUSHIGE",
+    "name_ja": "徳重",
+    "name_en": "Tokushige",
+    "reading": "とくしげ",
+    "latitude": 35.094778,
+    "longitude": 136.997747,
+    "lines": [
+      {
+        "line_id": "S",
+        "line_name": "桜通線",
+        "depth": -14.0
+      }
+    ]
+  },
+  {
+    "id": "KANAYAMA",
+    "name_ja": "金山",
+    "name_en": "Kanayama",
+    "reading": "かなやま",
+    "latitude": 35.142953,
+    "longitude": 136.901248,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -11.0
+      },
+      {
+        "line_id": "E",
+        "line_name": "名港線",
+        "depth": -13.0
+      }
+    ]
+  },
+  {
+    "id": "HIGASHIBETSUIN",
+    "name_ja": "東別院",
+    "name_en": "Higashibetsuin",
+    "reading": "ひがしべついん",
+    "latitude": 35.149833,
+    "longitude": 136.904444,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -12.0
+      }
+    ]
+  },
+  {
+    "id": "KAMIMAEZU",
+    "name_ja": "上前津",
+    "name_en": "Kamimaezu",
+    "reading": "かみまえづ",
+    "latitude": 35.158145,
+    "longitude": 136.906917,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -13.0
+      },
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": -20.0
+      }
+    ]
+  },
+  {
+    "id": "YABACHO",
+    "name_ja": "矢場町",
+    "name_en": "Yabacho",
+    "reading": "やばちょう",
+    "latitude": 35.162432,
+    "longitude": 136.907722,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -14.0
+      }
+    ]
+  },
+  {
+    "id": "NAGOYAJO",
+    "name_ja": "名古屋城",
+    "name_en": "Nagoyajo",
+    "reading": "なごやじょう",
+    "latitude": 35.182417,
+    "longitude": 136.908056,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -14.0
+      }
+    ]
+  },
+  {
+    "id": "MEIJO_KOEN",
+    "name_ja": "名城公園",
+    "name_en": "Meijo Koen",
+    "reading": "めいじょうこうえん",
+    "latitude": 35.191389,
+    "longitude": 136.905833,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -12.0
+      }
+    ]
+  },
+  {
+    "id": "KUROKAWA",
+    "name_ja": "黒川",
+    "name_en": "Kurokawa",
+    "reading": "くろかわ",
+    "latitude": 35.197148,
+    "longitude": 136.910597,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -13.0
+      }
+    ]
+  },
+  {
+    "id": "SHIGA_HONDORI",
+    "name_ja": "志賀本通",
+    "name_en": "Shiga-hondori",
+    "reading": "しがほんどおり",
+    "latitude": 35.196288,
+    "longitude": 136.921239,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -14.0
+      }
+    ]
+  },
+  {
+    "id": "HEIAN_DORI",
+    "name_ja": "平安通",
+    "name_en": "Heian-dori",
+    "reading": "へいあんどおり",
+    "latitude": 35.196532,
+    "longitude": 136.929886,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -15.0
+      },
+      {
+        "line_id": "K",
+        "line_name": "上飯田線",
+        "depth": -22.0
+      }
+    ]
+  },
+  {
+    "id": "OZONE",
+    "name_ja": "大曽根",
+    "name_en": "Ozone",
+    "reading": "おおぞね",
+    "latitude": 35.192745,
+    "longitude": 136.936227,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -16.0
+      }
+    ]
+  },
+  {
+    "id": "NAGOYA_DOME_MAE_YADA",
+    "name_ja": "ナゴヤドーム前矢田",
+    "name_en": "Nagoya Dome-mae Yada",
+    "reading": "なごやどーむまえやだ",
+    "latitude": 35.190945,
+    "longitude": 136.943978,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -15.0
+      }
+    ]
+  },
+  {
+    "id": "SUNADABASHI",
+    "name_ja": "砂田橋",
+    "name_en": "Sunadabashi",
+    "reading": "すなだばし",
+    "latitude": 35.188768,
+    "longitude": 136.95445,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -14.0
+      }
+    ]
+  },
+  {
+    "id": "CHAYAGASAKA",
+    "name_ja": "茶屋ヶ坂",
+    "name_en": "Chayagasaka",
+    "reading": "ちゃやがさか",
+    "latitude": 35.184499,
+    "longitude": 136.962399,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -16.0
+      }
+    ]
+  },
+  {
+    "id": "JIYUGAOKA",
+    "name_ja": "自由ヶ丘",
+    "name_en": "Jiyugaoka",
+    "reading": "じゆうがおか",
+    "latitude": 35.175258,
+    "longitude": 136.966734,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -18.0
+      }
+    ]
+  },
+  {
+    "id": "NAGOYA_DAIGAKU",
+    "name_ja": "名古屋大学",
+    "name_en": "Nagoya Daigaku",
+    "reading": "なごやだいがく",
+    "latitude": 35.154671,
+    "longitude": 136.96668,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -18.0
+      }
+    ]
+  },
+  {
+    "id": "YAGOTO_NISSEKI",
+    "name_ja": "八事日赤",
+    "name_en": "Yagoto Nisseki",
+    "reading": "やごとにっせき",
+    "latitude": 35.144997,
+    "longitude": 136.964748,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -17.0
+      }
+    ]
+  },
+  {
+    "id": "YAGOTO",
+    "name_ja": "八事",
+    "name_en": "Yagoto",
+    "reading": "やごと",
+    "latitude": 35.136909,
+    "longitude": 136.964028,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -16.0
+      },
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": -22.0
+      }
+    ]
+  },
+  {
+    "id": "SOGO_RIHABILI_CENTER",
+    "name_ja": "総合リハビリセンター",
+    "name_en": "Sogo Rehabilitation Center",
+    "reading": "そうごうりはびりせんたー",
+    "latitude": 35.130825,
+    "longitude": 136.95477,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -15.0
+      }
+    ]
+  },
+  {
+    "id": "MIZUHO_UNDOJO_HIGASHI",
+    "name_ja": "瑞穂運動場東",
+    "name_en": "Mizuho Undojo Higashi",
+    "reading": "みずほうんどうじょうひがし",
+    "latitude": 35.123131,
+    "longitude": 136.948671,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -13.0
+      }
+    ]
+  },
+  {
+    "id": "MYOON_DORI",
+    "name_ja": "妙音通",
+    "name_en": "Myoon-dori",
+    "reading": "みょうおんどおり",
+    "latitude": 35.117123,
+    "longitude": 136.929578,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -13.0
+      }
+    ]
+  },
+  {
+    "id": "HORITA",
+    "name_ja": "堀田",
+    "name_en": "Horita",
+    "reading": "ほりた",
+    "latitude": 35.116492,
+    "longitude": 136.921484,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -12.0
+      }
+    ]
+  },
+  {
+    "id": "ATSUTA_JINGU_DENMACHO",
+    "name_ja": "熱田神宮伝馬町",
+    "name_en": "Atsuta Jingu Temma-cho",
+    "reading": "あつたじんぐうてんまちょう",
+    "latitude": 35.120794,
+    "longitude": 136.910428,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -11.0
+      }
+    ]
+  },
+  {
+    "id": "ATSUTA_JINGU_NISHI",
+    "name_ja": "熱田神宮西",
+    "name_en": "Atsuta Jingu Nishi",
+    "reading": "あつたじんぐうにし",
+    "latitude": 35.127898,
+    "longitude": 136.90673,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -12.0
+      }
+    ]
+  },
+  {
+    "id": "NISHI_TAKAKURA",
+    "name_ja": "西高蔵",
+    "name_en": "Nishi Takakura",
+    "reading": "にしたかくら",
+    "latitude": 35.134613,
+    "longitude": 136.901999,
+    "lines": [
+      {
+        "line_id": "M",
+        "line_name": "名城線",
+        "depth": -11.0
+      }
+    ]
+  },
+  {
+    "id": "HIBINO",
+    "name_ja": "日比野",
+    "name_en": "Hibino",
+    "reading": "ひびの",
+    "latitude": 35.132457,
+    "longitude": 136.892894,
+    "lines": [
+      {
+        "line_id": "E",
+        "line_name": "名港線",
+        "depth": -12.0
+      }
+    ]
+  },
+  {
+    "id": "ROKUBANCHO",
+    "name_ja": "六番町",
+    "name_en": "Rokuban-cho",
+    "reading": "ろくばんちょう",
+    "latitude": 35.124074,
+    "longitude": 136.888359,
+    "lines": [
+      {
+        "line_id": "E",
+        "line_name": "名港線",
+        "depth": -11.0
+      }
+    ]
+  },
+  {
+    "id": "TOKAI_DORI",
+    "name_ja": "東海通",
+    "name_en": "Tokai-dori",
+    "reading": "とうかいどおり",
+    "latitude": 35.113467,
+    "longitude": 136.886004,
+    "lines": [
+      {
+        "line_id": "E",
+        "line_name": "名港線",
+        "depth": -12.0
+      }
+    ]
+  },
+  {
+    "id": "MINATO_KUYAKUSHO",
+    "name_ja": "港区役所",
+    "name_en": "Minato Kuyakusho",
+    "reading": "みなとくやくしょ",
+    "latitude": 35.106519,
+    "longitude": 136.884802,
+    "lines": [
+      {
+        "line_id": "E",
+        "line_name": "名港線",
+        "depth": -11.0
+      }
+    ]
+  },
+  {
+    "id": "TSUKIJIGUCHI",
+    "name_ja": "築地口",
+    "name_en": "Tsukiji-guchi",
+    "reading": "つきじぐち",
+    "latitude": 35.100001,
+    "longitude": 136.883164,
+    "lines": [
+      {
+        "line_id": "E",
+        "line_name": "名港線",
+        "depth": -10.0
+      }
+    ]
+  },
+  {
+    "id": "NAGOYAKO",
+    "name_ja": "名古屋港",
+    "name_en": "Nagoyako",
+    "reading": "なごやこう",
+    "latitude": 35.093099,
+    "longitude": 136.881905,
+    "lines": [
+      {
+        "line_id": "E",
+        "line_name": "名港線",
+        "depth": -12.0
+      }
+    ]
+  },
+  {
+    "id": "KAMI_OTAI",
+    "name_ja": "上小田井",
+    "name_en": "Kami-Otai",
+    "reading": "かみおたい",
+    "latitude": 35.223542,
+    "longitude": 136.876892,
+    "lines": [
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": 9.0
+      }
+    ]
+  },
+  {
+    "id": "SHONAI_RYOKUCHI_KOEN",
+    "name_ja": "庄内緑地公園",
+    "name_en": "Shonai Ryokuchi Koen",
+    "reading": "しょうないりょくちこうえん",
+    "latitude": 35.214983,
+    "longitude": 136.886642,
+    "lines": [
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": -9.0
+      }
+    ]
+  },
+  {
+    "id": "SHONAI_DORI",
+    "name_ja": "庄内通",
+    "name_en": "Shonai-dori",
+    "reading": "しょうないどおり",
+    "latitude": 35.20383,
+    "longitude": 136.891009,
+    "lines": [
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": -12.0
+      }
+    ]
+  },
+  {
+    "id": "JOSHIN",
+    "name_ja": "浄心",
+    "name_en": "Joshin",
+    "reading": "じょうしん",
+    "latitude": 35.1921,
+    "longitude": 136.890796,
+    "lines": [
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": -13.0
+      }
+    ]
+  },
+  {
+    "id": "SENGENCHO",
+    "name_ja": "浅間町",
+    "name_en": "Sengen-cho",
+    "reading": "せんげんちょう",
+    "latitude": 35.183289,
+    "longitude": 136.890209,
+    "lines": [
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": -14.0
+      }
+    ]
+  },
+  {
+    "id": "OSU_KANNON",
+    "name_ja": "大須観音",
+    "name_en": "Osu Kannon",
+    "reading": "おおすかんのん",
+    "latitude": 35.160167,
+    "longitude": 136.899361,
+    "lines": [
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": -15.0
+      }
+    ]
+  },
+  {
+    "id": "TSURUMA",
+    "name_ja": "鶴舞",
+    "name_en": "Tsuruma",
+    "reading": "つるまい",
+    "latitude": 35.155556,
+    "longitude": 136.918056,
+    "lines": [
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": -16.0
+      }
+    ]
+  },
+  {
+    "id": "ARAHATA",
+    "name_ja": "荒畑",
+    "name_en": "Arahata",
+    "reading": "あらはた",
+    "latitude": 35.149597,
+    "longitude": 136.925303,
+    "lines": [
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": -15.0
+      }
+    ]
+  },
+  {
+    "id": "KAWANA",
+    "name_ja": "川名",
+    "name_en": "Kawana",
+    "reading": "かわな",
+    "latitude": 35.14871,
+    "longitude": 136.948295,
+    "lines": [
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": -15.0
+      }
+    ]
+  },
+  {
+    "id": "IRINAKA",
+    "name_ja": "いりなか",
+    "name_en": "Irinaka",
+    "reading": "いりなか",
+    "latitude": 35.143822,
+    "longitude": 136.954607,
+    "lines": [
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": -14.0
+      }
+    ]
+  },
+  {
+    "id": "SHIOGAMAGUCHI",
+    "name_ja": "塩釜口",
+    "name_en": "Shiogamaguchi",
+    "reading": "しおがまぐち",
+    "latitude": 35.13263,
+    "longitude": 136.977432,
+    "lines": [
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": -14.0
+      }
+    ]
+  },
+  {
+    "id": "UEDA",
+    "name_ja": "植田",
+    "name_en": "Ueda",
+    "reading": "うえだ",
+    "latitude": 35.128377,
+    "longitude": 136.988925,
+    "lines": [
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": -13.0
+      }
+    ]
+  },
+  {
+    "id": "HARA",
+    "name_ja": "原",
+    "name_en": "Hara",
+    "reading": "はら",
+    "latitude": 35.12599,
+    "longitude": 136.997124,
+    "lines": [
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": -12.0
+      }
+    ]
+  },
+  {
+    "id": "HIRABARI",
+    "name_ja": "平針",
+    "name_en": "Hirabari",
+    "reading": "ひらばり",
+    "latitude": 35.122685,
+    "longitude": 137.007213,
+    "lines": [
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": -13.0
+      }
+    ]
+  },
+  {
+    "id": "AKAIKE",
+    "name_ja": "赤池",
+    "name_en": "Akaike",
+    "reading": "あかいけ",
+    "latitude": 35.121064,
+    "longitude": 137.01864,
+    "lines": [
+      {
+        "line_id": "T",
+        "line_name": "鶴舞線",
+        "depth": -14.0
+      }
+    ]
+  },
+  {
+    "id": "KAMIIIDA",
+    "name_ja": "上飯田",
+    "name_en": "Kamiiida",
+    "reading": "かみいいだ",
+    "latitude": 35.2036,
+    "longitude": 136.9303,
+    "lines": [
+      {
+        "line_id": "K",
+        "line_name": "上飯田線",
+        "depth": -18.0
+      }
+    ]
+  }
+]

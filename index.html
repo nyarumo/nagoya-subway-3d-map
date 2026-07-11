@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>名古屋市営地下鉄 3D路線マップ</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #05050a;
+      font-family: 'Helvetica Neue', 'Hiragino Kaku Gothic ProN', Arial, sans-serif;
+      color: #e0e0e0;
+    }
+
+    #canvas-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+    }
+
+    .ui-panel {
+      position: absolute;
+      z-index: 10;
+      background: rgba(10, 10, 20, 0.85);
+      border: 1px solid #1f3d7a;
+      box-shadow: 0 0 15px rgba(31, 61, 122, 0.5);
+      border-radius: 8px;
+      padding: 16px 20px;
+      backdrop-filter: blur(8px);
+    }
+
+    #control-panel {
+      top: 20px;
+      left: 20px;
+      width: 280px;
+    }
+
+    h1 {
+      margin: 0 0 4px 0;
+      font-size: 1.2rem;
+      letter-spacing: 1px;
+      color: #00ffff;
+      text-shadow: 0 0 8px rgba(0, 255, 255, 0.6);
+    }
+
+    .subtitle {
+      margin: 0 0 12px 0;
+      font-size: 0.75rem;
+      color: #8fa0c0;
+    }
+
+    .control-title {
+      font-size: 0.85rem;
+      font-weight: bold;
+      margin: 10px 0 8px 0;
+      padding-top: 10px;
+      border-top: 1px solid #1f3d7a;
+      color: #8fa0c0;
+    }
+
+    .line-toggle {
+      display: flex;
+      align-items: center;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      user-select: none;
+    }
+
+    .line-toggle input {
+      margin-right: 10px;
+      cursor: pointer;
+    }
+
+    .line-color-badge {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 6px currentColor;
+    }
+
+    #train-follow {
+      width: 100%;
+      background: #0d1428;
+      color: #e0e0e0;
+      border: 1px solid #1f3d7a;
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* ===== 駅名検索 ===== */
+    #station-search {
+      width: 100%;
+      box-sizing: border-box;
+      background: #0d1428;
+      color: #e0e0e0;
+      border: 1px solid #1f3d7a;
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 0.85rem;
+    }
+
+    #station-search::placeholder {
+      color: #55688f;
+    }
+
+    #station-search:focus {
+      outline: none;
+      border-color: #00ffcc;
+      box-shadow: 0 0 8px rgba(0, 255, 204, 0.3);
+    }
+
+    #search-results {
+      margin-top: 6px;
+      max-height: 190px;
+      overflow-y: auto;
+    }
+
+    .search-item {
+      display: flex;
+      align-items: center;
+      padding: 5px 8px;
+      font-size: 0.85rem;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .search-item:hover {
+      background: rgba(0, 255, 204, 0.12);
+    }
+
+    .search-item .badges {
+      margin-left: auto;
+      display: flex;
+      gap: 4px;
+    }
+
+    .search-item .mini-badge {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .search-empty {
+      padding: 6px 8px;
+      font-size: 0.8rem;
+      color: #8fa0c0;
+    }
+
+    #legend {
+      bottom: 20px;
+      left: 20px;
+      font-size: 0.72rem;
+      color: #8fa0c0;
+      line-height: 1.6;
+      pointer-events: none;
+    }
+
+    /* 非公式表記とOSMクレジット(リンクを押せるようにここだけクリック有効) */
+    #legend .credit {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid #1f3d7a;
+      font-size: 0.66rem;
+      color: #55688f;
+      pointer-events: auto;
+    }
+
+    #legend .credit a {
+      color: #8fa0c0;
+    }
+
+    /* ===== 駅情報サイドパネル ===== */
+    /* 画面右端に固定。パネルの外側はそのまま3D操作(OrbitControls)ができる */
+    #station-panel {
+      position: fixed;
+      top: 0;
+      right: -400px;
+      width: 360px;
+      height: 100%;
+      z-index: 20;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      background: rgba(10, 15, 28, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-left: 1px solid rgba(0, 255, 204, 0.3);
+      box-shadow: -12px 0 40px rgba(0, 255, 204, 0.08);
+      transition: right 0.3s ease;
+    }
+
+    #station-panel.open {
+      right: 0;
+    }
+
+    #panel-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      background: transparent;
+      color: #00ffcc;
+      border: 1px solid rgba(0, 255, 204, 0.4);
+      border-radius: 50%;
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    #panel-close:hover {
+      background: rgba(0, 255, 204, 0.15);
+      box-shadow: 0 0 12px rgba(0, 255, 204, 0.5);
+      transform: rotate(90deg);
+    }
+
+    .panel-header {
+      padding: 24px 22px 16px 22px;
+      border-bottom: 1px solid rgba(0, 255, 204, 0.2);
+      background: linear-gradient(180deg, rgba(0, 255, 204, 0.08), transparent);
+    }
+
+    .panel-header .station-kicker {
+      margin: 0 0 6px 0;
+      font-size: 0.65rem;
+      letter-spacing: 3px;
+      color: #00ffcc;
+      text-transform: uppercase;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 1.7rem;
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-shadow: 0 0 12px rgba(0, 255, 204, 0.5);
+    }
+
+    .panel-header .station-en {
+      margin: 4px 0 0 0;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      color: #8fa0c0;
+    }
+
+    .panel-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 22px 30px 22px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(0, 255, 204, 0.4) transparent;
+    }
+
+    .panel-content::-webkit-scrollbar { width: 6px; }
+    .panel-content::-webkit-scrollbar-thumb {
+      background: rgba(0, 255, 204, 0.35);
+      border-radius: 3px;
+    }
+
+    .panel-section-title {
+      margin: 22px 0 10px 0;
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      color: #00ffcc;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(0, 255, 204, 0.4), transparent);
+    }
+
+    .transfer-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .transfer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: #0a0f1c;
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    .transfer-badge.other-rail {
+      background: transparent;
+      color: #b8c6e0;
+      border: 1px solid rgba(184, 198, 224, 0.5);
+      box-shadow: none;
+      font-weight: normal;
+    }
+
+    .depth-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 2px;
+      font-size: 0.85rem;
+      border-bottom: 1px dashed rgba(63, 93, 154, 0.4);
+    }
+
+    .depth-row .depth-value {
+      color: #00ffcc;
+      font-family: 'Helvetica Neue', monospace;
+      letter-spacing: 1px;
+    }
+
+    .station-info-text {
+      font-size: 0.83rem;
+      line-height: 1.8;
+      color: #c8d4ea;
+      margin: 0;
+    }
+
+    #panel-timetable-link {
+      display: block;
+      margin-top: 4px;
+      padding: 9px 12px;
+      text-align: center;
+      color: #00ffcc;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-decoration: none;
+      border: 1px solid rgba(0, 255, 204, 0.4);
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    #panel-timetable-link:hover {
+      background: rgba(0, 255, 204, 0.12);
+      box-shadow: 0 0 12px rgba(0, 255, 204, 0.4);
+    }
+
+    #loader {
+      position: absolute;
+      inset: 0;
+      background: #05050a;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .spinner {
+      width: 46px;
+      height: 46px;
+      border: 3px solid rgba(0, 255, 255, 0.1);
+      border-radius: 50%;
+      border-top-color: #00ffff;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #loader p {
+      margin-top: 18px;
+      font-size: 0.85rem;
+      color: #00ffff;
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loader">
+    <div class="spinner"></div>
+    <p>3D SUBWAY MAP LOADING...</p>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <div id="control-panel" class="ui-panel">
+    <h1>NAGOYA SUBWAY 3D</h1>
+    <p class="subtitle">名古屋市営地下鉄 3D立体交差マップ</p>
+    <div class="control-title">駅名検索</div>
+    <input id="station-search" type="text" placeholder="駅名を入力 (例: さかえ / 栄)" autocomplete="off">
+    <div id="search-results"></div>
+    <div class="control-title">路線表示</div>
+    <div id="layer-controls"></div>
+
+    <div class="control-title">表示エフェクト</div>
+    <label class="line-toggle">
+      <input type="checkbox" id="night-mode" checked>
+      夜間モード (ネオン発光)
+    </label>
+    <label class="line-toggle">
+      <input type="checkbox" id="show-landmarks" checked>
+      地上ランドマーク表示
+    </label>
+    <label class="line-toggle">
+      <input type="checkbox" id="show-depth-ruler" checked>
+      深度スケール表示
+    </label>
+
+    <div class="control-title">電車視点 (追従カメラ)</div>
+    <select id="train-follow">
+      <option value="-1">オフ (自由視点)</option>
+    </select>
+  </div>
+
+  <div id="legend" class="ui-panel">
+    <div>・左ドラッグ: 視点回転</div>
+    <div>・右ドラッグ: 平行移動</div>
+    <div>・ホイール: ズーム</div>
+    <div>・駅をクリック: ズーム＋駅情報表示</div>
+    <div>・背景をクリック: 駅情報を閉じる</div>
+    <div class="credit">
+      本アプリは名古屋市交通局とは無関係の非公式ファンメイド作品です<br>
+      駅座標データ &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors
+    </div>
+  </div>
+
+  <!-- 駅情報サイドパネル(駅クリックで右からスライドイン) -->
+  <aside id="station-panel" aria-hidden="true">
+    <button id="panel-close" title="閉じる">&times;</button>
+    <div class="panel-header">
+      <p class="station-kicker">Station Info</p>
+      <h2 id="panel-station-name">&nbsp;</h2>
+      <p class="station-en" id="panel-station-en">&nbsp;</p>
+    </div>
+    <div class="panel-content">
+      <div class="panel-section-title">乗り入れ路線 / Transfers</div>
+      <div class="transfer-badges" id="panel-transfers"></div>
+
+      <div class="panel-section-title">ホーム深度 / Depth</div>
+      <div id="panel-depths"></div>
+
+      <div class="panel-section-title">時刻表 / Timetable</div>
+      <a id="panel-timetable-link" href="#" target="_blank" rel="noopener">公式サイトで時刻表を見る ↗</a>
+
+      <div class="panel-section-title">駅情報 / About</div>
+      <p class="station-info-text" id="panel-info"></p>
+    </div>
+  </aside>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <!-- GSAP (カメラ移動アニメーション用) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <!-- ポストプロセッシング関連 (Bloom発光エフェクト用) -->
+  <script src="https://unpkg.com/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+  <script src="https://unpkg.com/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+  <script src="https://unpkg.com/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+  <script src="https://unpkg.com/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+  <script src="https://unpkg.com/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+  <script src="https://unpkg.com/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+
+  <script>
+    // ========== 座標変換 ==========
+    // 栄駅を原点に、経度緯度をメートル換算 → 縮尺 WORLD_SCALE で3D空間へ。
+    // 地下深度(数十m)は水平距離(数km)に対して潰れて見えるため DEPTH_SCALE で誇張する。
+    const ORIGIN_LON = 136.908206;
+    const ORIGIN_LAT = 35.169744;
+    const METERS_PER_DEG_LAT = 111320;
+    const METERS_PER_DEG_LON = 40075000 * Math.cos(ORIGIN_LAT * Math.PI / 180) / 360;
+    const WORLD_SCALE = 0.04;
+    const DEPTH_SCALE = 2.0;
+
+    function convertTo3DSpace(lon, lat, depth) {
+      const x = (lon - ORIGIN_LON) * METERS_PER_DEG_LON * WORLD_SCALE;
+      const z = -(lat - ORIGIN_LAT) * METERS_PER_DEG_LAT * WORLD_SCALE;
+      const y = depth * DEPTH_SCALE;
+      return new THREE.Vector3(x, y, z);
+    }
+
+    // ========== グローバル ==========
+    let scene, camera, renderer, controls;
+    let composer, bloomPass;    // ポストプロセッシング(Bloom)
+    let bloomEnabled = true;    // 夜間モード(ネオン発光)フラグ
+    const lineGroups = {};      // line.id -> THREE.Group(チューブ+電車)
+    const stationEntries = [];  // 駅の表示要素(球体・ラベル・縦線)と所属路線
+    const stationSpheres = [];  // 駅クリック(Raycast)判定用の球体一覧
+    const trains = [];          // 電車アニメーション状態
+    const clock = new THREE.Clock();
+
+    // 背景色(夜間モード切り替えと起動時の両方で使う)
+    const NIGHT_BG = 0x05050a;
+    const DAY_BG = 0x1c2440;
+    let followTrainIndex = -1;               // -1: 自由視点 / それ以外: trains のindex
+    const savedCamPos = new THREE.Vector3(); // 追従モード解除時の復帰用
+    const savedCamTarget = new THREE.Vector3();
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownX = 0, pointerDownY = 0;  // ドラッグとクリックの区別用
+
+    // 駅情報サイドパネル用
+    const stationsById = {};  // station.id -> 駅データ(JSON)
+    const linesById = {};     // line.id -> 路線データ(JSON)
+
+    // 名古屋市交通局公式の駅別時刻表ページ。「?name=駅名」を付けて開く
+    // (公式サイト自身がこの形式でリンクしており、駅名は公式駅名マスタと全駅一致を確認済み)
+    // ※変更する場合は validate-timetable-links.py 側の同名定義も揃えること
+    const TIMETABLE_URL_BASE = 'https://www.kotsu.city.nagoya.jp/rp/subway/timetable_list.html?name=';
+
+    // ========== 駅詳細データ ==========
+    // JSONに無い詳細情報(乗り換え他社線・紹介文)を駅IDに紐付ける静的マップ
+    const STATION_DETAILS = {
+      NAGOYA: {
+        transfers_extra: ['JR線', '名鉄線', '近鉄線', 'あおなみ線'],
+        info: '名古屋市の玄関口となる巨大ターミナル駅。地上のJRセントラルタワーズ直下に位置し、東山線と桜通線が交差します。'
+      },
+      KOKUSAI_CENTER: {
+        info: '名古屋国際センタービル直下の桜通線単独駅。地下街ユニモールで名古屋駅と直結しています。'
+      },
+      MARUNOUCHI: {
+        info: '官公庁とオフィスビルが立ち並ぶ丸の内エリアの中心。鶴舞線と桜通線が立体交差する乗換駅です。'
+      },
+      HISAYA_ODORI: {
+        info: '久屋大通公園の真下に位置し、名城線と桜通線が十字に交差する乗換駅。テレビ塔へのアクセス駅です。'
+      },
+      TAKAOKA: {
+        info: '桜の名所として知られる高岳エリアの桜通線単独駅。オフィス街と住宅街が交わる落ち着いた地域です。'
+      },
+      KURUMAMICHI: {
+        info: '「文化のみち」や徳川園方面への玄関口となる桜通線の駅。歴史的建造物が残る町並みが広がります。'
+      },
+      IMAIKE: {
+        info: '東山線と桜通線が交差する千種区の乗換駅。ライブハウスが集まる「音楽の街」として知られています。'
+      },
+      FUSHIMI: {
+        info: '東山線と鶴舞線の乗換駅。御園座や名古屋市科学館・美術館のある白川公園への最寄り駅です。'
+      },
+      SAKAE: {
+        transfers_extra: ['名鉄瀬戸線'],
+        info: '名古屋随一の繁華街・栄の中心駅。オアシス21や中部電力MIRAI TOWERの直下で東山線と名城線が交差します。'
+      },
+      SHIN_SAKAE_MACHI: {
+        info: '栄の東側に位置する東山線の駅。オフィスと飲食店が混在するエリアで、地下街セントラルパークにも近接。'
+      },
+      CHIKUSA: {
+        transfers_extra: ['JR中央本線'],
+        info: 'JR中央本線との乗換駅。予備校や大学が集まる文教エリアで、朝夕は学生の利用が多い駅です。'
+      },
+      YABACHO: {
+        info: '松坂屋名古屋店と直結する名城線の駅。栄南エリアの商業地区への玄関口です。'
+      },
+      KAMIMAEZU: {
+        info: '名城線と鶴舞線の乗換駅。大須商店街の南の玄関口で、休日は多くの買い物客で賑わいます。'
+      },
+      HIGASHIBETSUIN: {
+        info: '真宗大谷派名古屋別院(東別院)の最寄り駅。毎月の縁日には多くの参拝客が訪れます。'
+      },
+      KANAYAMA: {
+        transfers_extra: ['JR東海道本線', 'JR中央本線', '名鉄名古屋本線'],
+        info: 'JR・名鉄・地下鉄が集まる金山総合駅。名古屋南部の一大ターミナルで、中部国際空港方面への乗換拠点です。'
+      },
+      NAGOYAJO: {
+        info: '名古屋城の最寄り駅(旧・市役所駅)。名古屋市役所や愛知県庁など官公庁街の中心に位置します。'
+      },
+      MEIJO_KOEN: {
+        info: '名城公園の最寄り駅。花と緑にあふれる公園に隣接し、ランナーの拠点としても人気のエリアです。'
+      },
+      OSU_KANNON: {
+        info: '大須観音(宝生院)と大須商店街の西の玄関口。骨董市や食べ歩きで賑わう下町エリアの駅です。'
+      },
+      TSURUMA: {
+        transfers_extra: ['JR中央本線'],
+        info: '鶴舞公園の目の前に位置する鶴舞線の駅。JR中央本線との乗換駅で、桜の季節は花見客で賑わいます。'
+      },
+      // --- 全線延伸で追加された主要駅 ---
+      TAIKO_DORI: {
+        info: '桜通線の西の終点(旧・中村区役所駅)。2023年に太閤通駅へ改称されました。名古屋駅太閤通口から西へ約1kmに位置します。'
+      },
+      HATTA: {
+        transfers_extra: ['JR関西本線', '近鉄名古屋線'],
+        info: '東山線の西部に位置する駅。JR関西本線・近鉄名古屋線の八田駅と近接しており、3路線の乗り換えが可能です。'
+      },
+      FUJIGAOKA: {
+        transfers_extra: ['リニモ(東部丘陵線)'],
+        info: '東山線の東の終点となる高架駅。リニモ(東部丘陵線)に乗り換えて愛・地球博記念公園方面へアクセスできます。'
+      },
+      HOSHIGAOKA: {
+        info: '星が丘テラスが立ち並ぶ丘の上のショッピングエリア。東山動植物園の星が丘門にも近い駅です。'
+      },
+      HIGASHIYAMA_KOEN: {
+        info: '東山動植物園の正門に最も近い駅。行楽シーズンには多くの家族連れが利用します。'
+      },
+      OZONE: {
+        transfers_extra: ['JR中央本線', '名鉄瀬戸線', 'ゆとりーとライン'],
+        info: '名古屋北東部のターミナル駅。JR・名鉄・ガイドウェイバスと接続する交通の要衝です。'
+      },
+      NAGOYA_DOME_MAE_YADA: {
+        transfers_extra: ['ゆとりーとライン'],
+        info: 'バンテリンドーム ナゴヤ(ナゴヤドーム)の最寄り駅。プロ野球の試合開催日は多くのファンで賑わいます。'
+      },
+      HEIAN_DORI: {
+        info: '名城線と上飯田線が交差する北区の乗換駅。大曽根・黒川にも近い交通結節点です。'
+      },
+      YAGOTO: {
+        info: '名城線と鶴舞線の乗換駅。中京大学や興正寺の最寄りで、学生街として賑わう八事エリアの中心です。'
+      },
+      GOKISO: {
+        info: '桜通線と鶴舞線の乗換駅。昭和区役所や鶴舞中央図書館に近い、昭和区の行政・文化の中心エリアです。'
+      },
+      ARATAMABASHI: {
+        info: '名城線と桜通線が交差する南部の乗換駅。周辺はバス路線が集まる交通の要衝です。'
+      },
+      NAGOYA_DAIGAKU: {
+        info: '名古屋大学東山キャンパスの直下に位置する駅。ノーベル賞受賞者を多数輩出した学術エリアです。'
+      },
+      NAGOYAKO: {
+        info: '名港線の終点。名古屋港水族館・ガーデンふ頭・南極観測船ふじのすぐそばで、休日は観光客で賑わいます。'
+      },
+      KAMI_OTAI: {
+        transfers_extra: ['名鉄犬山線'],
+        info: '鶴舞線の北の終点となる高架駅。名鉄犬山線と相互直通運転を行っています。'
+      },
+      AKAIKE: {
+        transfers_extra: ['名鉄豊田線'],
+        info: '鶴舞線の南東の終点で、市営地下鉄で唯一名古屋市外(日進市)にある駅。名鉄豊田線と相互直通運転を行っています。'
+      },
+      KAMIIIDA: {
+        transfers_extra: ['名鉄小牧線'],
+        info: '上飯田線の終点。平安通までわずか1駅・0.8kmという日本有数の短い地下鉄路線で、名鉄小牧線と直通運転しています。'
+      }
+    };
+
+    // ========== 初期化 ==========
+    async function init() {
+      const container = document.getElementById('canvas-container');
+
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(NIGHT_BG, 0.0011); // 濃度は全路線(市域全体)が見渡せる薄さ
+
+      camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 6000);
+      camera.position.set(150, 320, 520);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setClearColor(scene.fog.color);
+      container.appendChild(renderer.domElement);
+
+      // ポストプロセッシング: RenderPass + UnrealBloomPass(ネオン発光)
+      composer = new THREE.EffectComposer(renderer);
+      composer.addPass(new THREE.RenderPass(scene, camera));
+      bloomPass = new THREE.UnrealBloomPass(
+        new THREE.Vector2(window.innerWidth, window.innerHeight),
+        1.4,   // strength
+        0.4,   // radius
+        0.15   // threshold
+      );
+      composer.addPass(bloomPass);
+
+      // OrbitControls: 左ドラッグ回転 / 右ドラッグ平行移動 / ホイールズーム(既定マッピング)
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.target.set(90, -30, 40); // 全路線の重心あたり
+      controls.minDistance = 20;
+      controls.maxDistance = 1500;
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+      dirLight.position.set(150, 300, 150);
+      scene.add(dirLight);
+
+      // 地上グリッド(標高0m) — 高畑〜藤が丘、上小田井〜名古屋港をカバー
+      const grid = new THREE.GridHelper(1600, 80, 0x1f3d7a, 0x101c33);
+      grid.position.set(90, 0, 40);
+      scene.add(grid);
+
+      // 地上ランドマーク(テレビ塔・名駅ビル・オアシス21)
+      buildLandmarks();
+
+      // 3D深度スケール定規(名古屋駅・栄駅の脇)
+      buildDepthRulers();
+
+      try {
+        const [stationsRes, linesRes] = await Promise.all([
+          fetch('./nagoya-subway-stations.json'),
+          fetch('./nagoya-subway-lines.json')
+        ]);
+        const stationsData = await stationsRes.json();
+        const linesData = await linesRes.json();
+
+        // 駅ID・路線IDからデータを引く辞書(以降の全処理で共用)
+        stationsData.forEach(s => { stationsById[s.id] = s; });
+        linesData.forEach(l => { linesById[l.id] = l; });
+
+        buildLines(linesData);
+        buildStations(stationsData);
+        buildUI(linesData);
+
+        document.getElementById('loader').style.display = 'none';
+      } catch (err) {
+        console.error('データ読み込みエラー:', err);
+        document.querySelector('#loader p').textContent =
+          'データの読み込みに失敗しました。時間をおいてページを再読み込みしてください。';
+        return;
+      }
+
+      window.addEventListener('resize', onWindowResize);
+      // ドラッグ(視点操作)後のclickでは駅ズームを発火させないため、押下位置を記録
+      window.addEventListener('pointerdown', e => {
+        pointerDownX = e.clientX;
+        pointerDownY = e.clientY;
+      });
+      window.addEventListener('click', onSceneClick);
+      // サイドパネルの「×」ボタンで閉じる
+      document.getElementById('panel-close').addEventListener('click', closeStationPanel);
+      animate();
+    }
+
+    // ========== 地上ランドマーク ==========
+    // 建物寸法(m)は水平の縮尺(WORLD_SCALE=0.04)でそのまま縮小すると豆粒になるため、
+    // 地下深度の誇張と同様に LM_SCALE で拡大して「シンボル」として見せる
+    let landmarkGroup;
+    const LM_SCALE = 0.5;
+
+    function buildLandmarks() {
+      landmarkGroup = new THREE.Group();
+      const S = LM_SCALE;
+
+      // 骨組み(ワイヤーフレーム)素材と半透明ガラス風素材
+      const wireMat = () => new THREE.MeshBasicMaterial({
+        color: 0xcccccc, wireframe: true, transparent: true, opacity: 0.35
+      });
+      const glassMat = (opacity) => new THREE.MeshStandardMaterial({
+        color: 0x7fb8e6, transparent: true, opacity,
+        roughness: 0.1, metalness: 0.2, depthWrite: false,
+        emissive: 0x224a66, emissiveIntensity: 0.25
+      });
+
+      // ---- ① 中部電力 MIRAI TOWER (旧・名古屋テレビ塔) ----
+      {
+        const tower = new THREE.Group();
+        const base = convertTo3DSpace(136.908391, 35.172465, 0);
+        tower.position.set(base.x, 0, base.z);
+
+        // 脚部: 下広・上狭の4角錐台トラス(ワイヤーフレーム)
+        const legs = new THREE.Mesh(
+          new THREE.CylinderGeometry(3 * S, 8 * S, 40 * S, 4, 4, true), wireMat()
+        );
+        legs.position.y = 20 * S;
+        tower.add(legs);
+
+        // タワー部: 細いシリンダー
+        const shaft = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.5 * S, 1.5 * S, 40 * S, 8, 3, true), wireMat()
+        );
+        shaft.position.y = 60 * S;
+        tower.add(shaft);
+
+        // 展望台: 半透明の直方体
+        const deck = new THREE.Mesh(
+          new THREE.BoxGeometry(6 * S, 5 * S, 6 * S), glassMat(0.45)
+        );
+        deck.position.y = 82.5 * S;
+        tower.add(deck);
+
+        // アンテナ部: 極細シリンダー(発光)
+        const antenna = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.3 * S, 0.3 * S, 20 * S, 6),
+          new THREE.MeshBasicMaterial({ color: 0xffffff })
+        );
+        antenna.position.y = 95 * S;
+        tower.add(antenna);
+
+        const label = makeTextSprite('中部電力 MIRAI TOWER', 'Mirai Tower');
+        label.position.y = 105 * S + 6;
+        tower.add(label);
+
+        landmarkGroup.add(tower);
+      }
+
+      // ---- ② 名古屋駅ビル (JRセントラルタワーズを模したビル群) ----
+      {
+        const towers = new THREE.Group();
+        const base = convertTo3DSpace(136.881537, 35.170694, 0);
+        towers.position.set(base.x, 0, base.z);
+
+        // 低層階ベース(百貨店・コンコース部)
+        const podium = new THREE.Mesh(
+          new THREE.BoxGeometry(45 * S, 15 * S, 25 * S), glassMat(0.3)
+        );
+        podium.position.y = 7.5 * S;
+        towers.add(podium);
+
+        // ホテルタワー(円柱)
+        const hotel = new THREE.Mesh(
+          new THREE.CylinderGeometry(8 * S, 8 * S, 80 * S, 24), glassMat(0.3)
+        );
+        hotel.position.set(-12 * S, (15 + 40) * S, 0);
+        towers.add(hotel);
+
+        // オフィスタワー(角柱)
+        const office = new THREE.Mesh(
+          new THREE.BoxGeometry(14 * S, 90 * S, 14 * S), glassMat(0.3)
+        );
+        office.position.set(12 * S, (15 + 45) * S, 0);
+        towers.add(office);
+
+        const label = makeTextSprite('JRセントラルタワーズ', 'JR Central Towers');
+        label.position.y = 105 * S + 6;
+        towers.add(label);
+
+        landmarkGroup.add(towers);
+      }
+
+      // ---- ③ オアシス21 (水の宇宙船) ----
+      {
+        const oasis = new THREE.Group();
+        const base = convertTo3DSpace(136.909, 35.1711, 0);
+        oasis.position.set(base.x, 0, base.z);
+
+        // 空中ガラス屋根: 平たい円盤を少し浮かせて配置
+        // (隣接するテレビ塔と重ならないよう半径は控えめにしている)
+        const roof = new THREE.Mesh(
+          new THREE.CylinderGeometry(6, 6, 0.75, 32), glassMat(0.4)
+        );
+        roof.scale.z = 0.7; // 楕円形「水の宇宙船」らしく
+        roof.position.y = 5;
+        oasis.add(roof);
+
+        // 屋根を支える極細の支柱を円周上に配置
+        for (let i = 0; i < 5; i++) {
+          const angle = (i / 5) * Math.PI * 2;
+          const pillar = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.12, 0.12, 5, 6),
+            wireMat()
+          );
+          pillar.position.set(Math.cos(angle) * 4, 2.5, Math.sin(angle) * 4 * 0.7);
+          oasis.add(pillar);
+        }
+
+        const label = makeTextSprite('オアシス21', 'Oasis 21');
+        label.position.y = 14;
+        oasis.add(label);
+
+        landmarkGroup.add(oasis);
+      }
+
+      scene.add(landmarkGroup);
+    }
+
+    // ========== 3D深度スケール定規 ==========
+    // 実際の深さ(m)を DEPTH_SCALE で誇張されたY座標に対応付けて目盛りを刻む。
+    // 目盛り・ラベルの数値は「実際のメートル深度」を表す
+    let depthRulerGroup;
+    const RULER_MAX_DEPTH = 40;             // 実深度40mまで
+    const RULER_COLOR_MINOR = 0x00ffcc;     // 5m目盛り(ネオングリーン)
+    const RULER_COLOR_MAJOR = 0x66eeff;     // 10m目盛り(明るいシアン)
+
+    function buildDepthRulers() {
+      depthRulerGroup = new THREE.Group();
+
+      // 名古屋駅と栄駅の脇に1本ずつ立てて、離れた2地点の深度を比較できるようにする
+      buildOneRuler(136.881537, 35.170694, 5, 4);   // 名古屋駅の脇
+      buildOneRuler(136.908206, 35.169744, 5, -4);  // 栄駅の脇
+
+      scene.add(depthRulerGroup);
+    }
+
+    function buildOneRuler(lon, lat, offsetX, offsetZ) {
+      const ruler = new THREE.Group();
+      const base = convertTo3DSpace(lon, lat, 0);
+      // 駅アンカーや縦点線と重ならないよう数メートル横にずらす
+      ruler.position.set(base.x + offsetX, 0, base.z + offsetZ);
+
+      const shaftHeight = RULER_MAX_DEPTH * DEPTH_SCALE;
+
+      // メインシャフト: 地上(y=0)から実深度-40m(y=-80)まで伸びる半透明の細い円柱
+      const shaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.2, 0.2, shaftHeight, 8),
+        new THREE.MeshBasicMaterial({
+          color: RULER_COLOR_MINOR, transparent: true, opacity: 0.6
+        })
+      );
+      shaft.position.y = -shaftHeight / 2;
+      ruler.add(shaft);
+
+      // 5m間隔の目盛りリング(10mごとは大きく・別色で強調)
+      for (let d = 0; d <= RULER_MAX_DEPTH; d += 5) {
+        const major = (d % 10 === 0);
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(major ? 1.6 : 1.0, major ? 0.1 : 0.06, 8, 32),
+          new THREE.MeshBasicMaterial({
+            color: major ? RULER_COLOR_MAJOR : RULER_COLOR_MINOR,
+            transparent: true,
+            opacity: major ? 0.9 : 0.5
+          })
+        );
+        ring.rotation.x = Math.PI / 2; // 水平に寝かせてシャフトを取り巻く
+        ring.position.y = -d * DEPTH_SCALE;
+        ruler.add(ring);
+
+        // 10mごとの目盛りには深度数値のビルボードラベルを添える
+        if (major) {
+          const text = d === 0 ? '0m (Ground)' : `-${d}m`;
+          const label = makeDepthLabel(text);
+          label.position.set(4.5, -d * DEPTH_SCALE, 0);
+          ruler.add(label);
+        }
+      }
+
+      depthRulerGroup.add(ruler);
+    }
+
+    // 深度数値用の小さなネオンカラービルボード
+    function makeDepthLabel(text) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0, 255, 204, 0.9)';
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = '#00ffcc';
+      ctx.font = 'bold 38px "Helvetica Neue", monospace, sans-serif';
+      ctx.fillText(text, 128, 34, 240);
+
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: new THREE.CanvasTexture(canvas),
+        transparent: true,
+        depthWrite: false
+      }));
+      sprite.scale.set(10, 2.5, 1);
+      return sprite;
+    }
+
+    // ========== 路線(光るチューブ)と電車 ==========
+    function buildLines(linesData) {
+      linesData.forEach(line => {
+        const group = new THREE.Group();
+        const color = new THREE.Color(line.color);
+
+        const points = line.path.map(p => convertTo3DSpace(p[0], p[1], p[2]));
+        // 名城線(loop:true)は閉じたカーブにして環状運転させる
+        const curve = new THREE.CatmullRomCurve3(points, line.loop === true);
+
+        // 本体チューブ(発光) + 外側のグローチューブ
+        // 半径は車両(高さ1.4)がレールから見えるように細めにする。
+        // 分割数は路線長に応じて増やす(長い路線のカクつき防止)
+        const tubeSegs = Math.min(600, Math.max(150, Math.round(curve.getLength() * 0.8)));
+        const tubeGeo = new THREE.TubeGeometry(curve, tubeSegs, 0.5, 10, line.loop === true);
+        const tubeMat = new THREE.MeshStandardMaterial({
+          color: color,
+          emissive: color,
+          emissiveIntensity: 0.7,
+          roughness: 0.3,
+          metalness: 0.4
+        });
+        group.add(new THREE.Mesh(tubeGeo, tubeMat));
+
+        const glowGeo = new THREE.TubeGeometry(curve, tubeSegs, 1.2, 10, line.loop === true);
+        const glowMat = new THREE.MeshBasicMaterial({
+          color: color,
+          transparent: true,
+          opacity: 0.13,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        group.add(new THREE.Mesh(glowGeo, glowMat));
+
+        scene.add(group);
+        lineGroups[line.id] = group;
+
+        // この路線上の各駅がカーブ上のどの位置(t)にあるかを事前計算
+        const stationTs = computeStationTs(curve, line);
+
+        // 各路線に2編成(進行方向を互い違いに)
+        createTrain(group, curve, color, stationTs, 0.0, +1, `${line.name_ja} 1編成`);
+        createTrain(group, curve, color, stationTs, 1.0, -1, `${line.name_ja} 2編成`);
+      });
+    }
+
+    // 駅座標に最も近いカーブ上のtをサンプリングで求める
+    function computeStationTs(curve, line) {
+      const SAMPLES = 2000;
+      const ts = [];
+      line.stations_sequence.forEach(stationId => {
+        const st = stationsById[stationId];
+        if (!st) return;
+        const entry = st.lines.find(l => l.line_id === line.id);
+        const depth = entry ? entry.depth : -15;
+        const target = convertTo3DSpace(st.longitude, st.latitude, depth);
+
+        let bestT = 0, bestDist = Infinity;
+        for (let i = 0; i <= SAMPLES; i++) {
+          const t = i / SAMPLES;
+          const d = curve.getPointAt(t).distanceToSquared(target);
+          if (d < bestDist) { bestDist = d; bestT = t; }
+        }
+        ts.push(bestT);
+      });
+      return ts.sort((a, b) => a - b);
+    }
+
+    // 車両サイズ(3D空間単位)。編成内の車間は曲線全長に対するtの割合に換算する
+    const CAR_LENGTH = 4.0;
+    const CAR_GAP = 0.8;
+    const CARS_PER_TRAIN = 3;
+
+    function createTrain(group, curve, color, stationTs, initialT, dir, label) {
+      const spacingT = (CAR_LENGTH + CAR_GAP) / curve.getLength();
+      const cars = [];
+
+      for (let i = 0; i < CARS_PER_TRAIN; i++) {
+        // 直方体の車両。長さ方向はローカルZ軸(lookAtで進行方向=+Zを向く)
+        const car = new THREE.Mesh(
+          new THREE.BoxGeometry(1.6, 1.4, CAR_LENGTH),
+          new THREE.MeshStandardMaterial({
+            color: color,
+            emissive: color,
+            emissiveIntensity: 0.5,
+            roughness: 0.35,
+            metalness: 0.3
+          })
+        );
+
+        // 先頭車両にはヘッドライト、最後尾車両にはテールライト。
+        // 折り返し時は編成ごとlookAtで180度回るため、常に進行方向側が先頭になる
+        if (i === 0) addTrainLamps(car, +1, 0xffffcc);
+        if (i === CARS_PER_TRAIN - 1) addTrainLamps(car, -1, 0xff2222);
+
+        group.add(car);
+        cars.push(car);
+      }
+
+      const train = {
+        cars, curve, stationTs, spacingT, label,
+        t: initialT,
+        dir,                 // +1: 順方向 / -1: 逆方向
+        // 路線の長短に関わらず実速度(3D空間単位/秒)が揃うようtに換算
+        speed: 6.0 / curve.getLength(),
+        state: 'RUNNING',
+        stopTimer: 0,
+        lastStopT: null      // 直前に停まった駅(連続停車の防止)
+      };
+      trains.push(train);
+      placeTrainCars(train);
+    }
+
+    // 前面(zSign=+1)または後面(zSign=-1)に左右2灯の光るランプを付ける
+    function addTrainLamps(car, zSign, colorHex) {
+      [-0.45, 0.45].forEach(x => {
+        const lamp = new THREE.Mesh(
+          new THREE.BoxGeometry(0.3, 0.3, 0.15),
+          new THREE.MeshBasicMaterial({ color: colorHex })
+        );
+        lamp.position.set(x, -0.2, zSign * (CAR_LENGTH / 2 + 0.05));
+        car.add(lamp);
+      });
+    }
+
+    // 先頭のtから車両ごとにspacingTずつ後方にずらして配置し、
+    // 各車両を曲線の接線方向(進行方向)に向ける
+    const _lookTarget = new THREE.Vector3();
+
+    function placeTrainCars(train) {
+      train.cars.forEach((car, i) => {
+        let carT = train.t - train.dir * i * train.spacingT;
+        // 環状線は0-1をまたいでラップ、通常路線は端でクランプ
+        carT = train.curve.closed
+          ? ((carT % 1) + 1) % 1
+          : THREE.MathUtils.clamp(carT, 0, 1);
+        const pos = train.curve.getPointAt(carT);
+        const tangent = train.curve.getTangentAt(carT).multiplyScalar(train.dir);
+        car.position.copy(pos);
+        _lookTarget.copy(pos).add(tangent);
+        car.lookAt(_lookTarget);
+      });
+    }
+
+    // ========== 駅(アンカー球体 + ビルボード駅名) ==========
+    function buildStations(stationsData) {
+      stationsData.forEach(station => {
+        const spheresByLine = {};
+        let shallowest = null; // ラベルを置く一番浅いホーム位置
+
+        station.lines.forEach(l => {
+          const pos = convertTo3DSpace(station.longitude, station.latitude, l.depth);
+          if (!shallowest || pos.y > shallowest.y) shallowest = pos;
+
+          const sphere = new THREE.Mesh(
+            new THREE.SphereGeometry(1.6, 16, 16),
+            new THREE.MeshStandardMaterial({
+              color: 0xffffff,
+              emissive: 0x77aaff,
+              emissiveIntensity: 0.6,
+              roughness: 0.15
+            })
+          );
+          sphere.position.copy(pos);
+          sphere.userData.stationId = station.id; // クリック時に駅詳細を引くためのキー
+          scene.add(sphere);
+          spheresByLine[l.line_id] = sphere;
+          stationSpheres.push(sphere);
+        });
+
+        // 地上→最深ホームを結ぶ縦の点線(深度の可視化)
+        const deepestY = Math.min(...station.lines.map(l => l.depth)) * DEPTH_SCALE;
+        const vGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(shallowest.x, 0, shallowest.z),
+          new THREE.Vector3(shallowest.x, deepestY, shallowest.z)
+        ]);
+        const vLine = new THREE.Line(vGeo, new THREE.LineDashedMaterial({
+          color: 0x3f5d9a, dashSize: 1.5, gapSize: 1.5, transparent: true, opacity: 0.6
+        }));
+        vLine.computeLineDistances();
+        scene.add(vLine);
+
+        // ビルボード駅名(Spriteは常にカメラを向く)
+        const label = makeTextSprite(station.name_ja, station.name_en);
+        label.position.set(shallowest.x, shallowest.y + 6, shallowest.z);
+        scene.add(label);
+
+        stationEntries.push({
+          lineIds: station.lines.map(l => l.line_id),
+          spheresByLine, label, vLine
+        });
+      });
+    }
+
+    function makeTextSprite(nameJa, nameEn) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+
+      ctx.textAlign = 'center';
+      ctx.shadowColor = 'rgba(0, 200, 255, 0.9)';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 44px "Hiragino Kaku Gothic ProN", sans-serif';
+      ctx.fillText(nameJa, 256, 58, 490);
+      ctx.fillStyle = '#9fc0e8';
+      ctx.font = '26px "Helvetica Neue", sans-serif';
+      ctx.fillText(nameEn, 256, 100, 490);
+
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: new THREE.CanvasTexture(canvas),
+        transparent: true,
+        depthWrite: false
+      }));
+      sprite.scale.set(24, 6, 1);
+      return sprite;
+    }
+
+    // ========== 路線トグルUI ==========
+    function buildUI(linesData) {
+      const container = document.getElementById('layer-controls');
+      linesData.forEach(line => {
+        const label = document.createElement('label');
+        label.className = 'line-toggle';
+        label.innerHTML = `
+          <input type="checkbox" checked>
+          <span class="line-color-badge" style="background-color:${line.color}; color:${line.color}"></span>
+          ${line.name_ja} <span style="color:#8fa0c0; margin-left:6px; font-size:0.75rem">${line.name_en}</span>
+        `;
+        container.appendChild(label);
+
+        label.querySelector('input').addEventListener('change', e => {
+          lineGroups[line.id].visible = e.target.checked;
+          updateStationVisibility();
+        });
+      });
+
+      // 夜間モード(Bloom)トグル
+      document.getElementById('night-mode').addEventListener('change', e => {
+        setNightMode(e.target.checked);
+      });
+
+      // 地上ランドマークの表示トグル
+      document.getElementById('show-landmarks').addEventListener('change', e => {
+        landmarkGroup.visible = e.target.checked;
+      });
+
+      // 深度スケール定規の表示トグル
+      document.getElementById('show-depth-ruler').addEventListener('change', e => {
+        depthRulerGroup.visible = e.target.checked;
+      });
+
+      // 電車視点セレクトボックス(この時点で全編成が生成済み)
+      const select = document.getElementById('train-follow');
+      trains.forEach((train, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = train.label;
+        select.appendChild(opt);
+      });
+      select.addEventListener('change', e => {
+        setFollowTrain(parseInt(e.target.value, 10));
+      });
+
+      // 駅名検索: 入力のたびに候補を更新。空にしたらハイライトも解除
+      const searchInput = document.getElementById('station-search');
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.trim();
+        if (!q) {
+          document.getElementById('search-results').innerHTML = '';
+          clearStationHighlight();
+          return;
+        }
+        renderSearchResults(searchStations(q));
+      });
+    }
+
+    // ========== 駅名検索 ==========
+    // 検索用の正規化: 小文字化 + カタカナ→ひらがな変換。
+    // 入力と駅名の両方に掛けることで「フシミ」「Fushimi」も「ふしみ」と同じ扱いになる
+    function normalizeForSearch(str) {
+      return str.toLowerCase().replace(/[ァ-ヶ]/g,
+        ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+    }
+
+    // 駅名(漢字・カタカナ)・よみがな・ローマ字のいずれかに部分一致した駅を返す(最大8件)
+    function searchStations(query) {
+      const q = normalizeForSearch(query.trim());
+      return Object.values(stationsById).filter(s =>
+        normalizeForSearch(s.name_ja).includes(q) ||
+        s.reading.includes(q) ||
+        normalizeForSearch(s.name_en).includes(q)
+      ).slice(0, 8);
+    }
+
+    function renderSearchResults(matches) {
+      const resultsEl = document.getElementById('search-results');
+      resultsEl.innerHTML = '';
+      if (matches.length === 0) {
+        resultsEl.innerHTML = '<div class="search-empty">見つかりません</div>';
+        return;
+      }
+      matches.forEach(st => {
+        const item = document.createElement('div');
+        item.className = 'search-item';
+        const badges = st.lines.map(l =>
+          `<span class="mini-badge" style="background:${linesById[l.line_id].color}"></span>`
+        ).join('');
+        item.innerHTML = `<span>${st.name_ja}</span><span class="badges">${badges}</span>`;
+        item.addEventListener('click', e => {
+          // クリックで候補リストを消すため、このクリックが背景クリック判定
+          // (onSceneClick)に伝わってパネルを閉じてしまわないよう止める
+          e.stopPropagation();
+          document.getElementById('station-search').value = st.name_ja;
+          resultsEl.innerHTML = '';
+          selectSearchStation(st.id);
+        });
+        resultsEl.appendChild(item);
+      });
+    }
+
+    // 候補クリック: カメラズーム + 駅情報パネル + ハイライト(駅クリックと同じ演出に統一)
+    function selectSearchStation(stationId) {
+      const sphere = stationSpheres.find(s => s.userData.stationId === stationId);
+      if (!sphere) return;
+      exitFollowMode();
+      focusStationCamera(sphere.position);
+      openStationPanel(stationId);
+      setStationHighlight(stationId);
+    }
+
+    // ========== 検索ハイライト(光の柱 + 球体の発光パルス) ==========
+    let searchHighlight = null; // { pillar, spheres }
+
+    function setStationHighlight(stationId) {
+      clearStationHighlight();
+      const spheres = stationSpheres.filter(s => s.userData.stationId === stationId);
+      if (spheres.length === 0) return;
+      const station = stationsById[stationId];
+      const base = convertTo3DSpace(station.longitude, station.latitude, 0);
+
+      // 地下の最深ホームから上空まで貫く、加算合成の光の柱
+      const pillar = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.2, 2.2, 170, 24, 1, true),
+        new THREE.MeshBasicMaterial({
+          color: 0x00ffcc,
+          transparent: true,
+          opacity: 0.3,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        })
+      );
+      pillar.position.set(base.x, 25, base.z);
+      scene.add(pillar);
+
+      spheres.forEach(s => s.material.emissive.setHex(0x00ffcc));
+      searchHighlight = { pillar, spheres };
+    }
+
+    function clearStationHighlight() {
+      if (!searchHighlight) return;
+      scene.remove(searchHighlight.pillar);
+      searchHighlight.pillar.geometry.dispose();
+      searchHighlight.pillar.material.dispose();
+      searchHighlight.spheres.forEach(s => {
+        s.material.emissive.setHex(0x77aaff); // 球体の標準発光色に戻す
+        s.material.emissiveIntensity = 0.6;
+      });
+      searchHighlight = null;
+    }
+
+    // 毎フレーム: 光の柱と球体をゆっくり明滅させる
+    function updateSearchHighlight() {
+      if (!searchHighlight) return;
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.005);
+      searchHighlight.pillar.material.opacity = 0.12 + 0.3 * pulse;
+      searchHighlight.spheres.forEach(s => {
+        s.material.emissiveIntensity = 0.6 + 1.6 * pulse;
+      });
+    }
+
+    // ========== 夜間モード(Bloom)切り替え ==========
+    function setNightMode(enabled) {
+      bloomEnabled = enabled;
+      const bg = enabled ? NIGHT_BG : DAY_BG;
+      scene.fog.color.setHex(bg);
+      renderer.setClearColor(bg);
+    }
+
+    // ========== 駅クリック → GSAPスムーズズーム + 駅情報パネル ==========
+    function onSceneClick(event) {
+      // UIパネル・サイドパネル上のクリック、またはドラッグ操作(5px以上の移動)は無視
+      if (event.target.closest('.ui-panel')) return;
+      if (event.target.closest('#station-panel')) return;
+      const moved = Math.hypot(event.clientX - pointerDownX, event.clientY - pointerDownY);
+      if (moved > 5) return;
+
+      pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      const hits = raycaster.intersectObjects(stationSpheres.filter(s => s.visible));
+      if (hits.length === 0) {
+        // 何もない背景をクリック → パネルと検索ハイライトを解除して元の表示へ
+        closeStationPanel();
+        clearStationHighlight();
+        return;
+      }
+
+      // 追従モード中に駅をクリックしたら追従を解除してからズーム
+      exitFollowMode();
+      clearStationHighlight(); // 別の駅に移るので検索ハイライトは解除
+      focusStationCamera(hits[0].object.position);
+      openStationPanel(hits[0].object.userData.stationId);
+    }
+
+    // 電車追従モードを解除して自由視点に戻す(駅クリック・検索から使う)
+    function exitFollowMode() {
+      if (followTrainIndex < 0) return;
+      followTrainIndex = -1;
+      document.getElementById('train-follow').value = '-1';
+      controls.enabled = true;
+    }
+
+    // ========== 駅情報サイドパネル ==========
+    function openStationPanel(stationId) {
+      const station = stationsById[stationId];
+      if (!station) return;
+      const details = STATION_DETAILS[stationId] || {};
+
+      // 駅名ヘッダー
+      document.getElementById('panel-station-name').textContent = station.name_ja;
+      document.getElementById('panel-station-en').textContent = station.name_en.toUpperCase();
+
+      // 乗り入れ路線バッジ: 地下鉄はシンボルカラーの丸バッジ、他社線はアウトライン表示
+      const transfersEl = document.getElementById('panel-transfers');
+      transfersEl.innerHTML = '';
+      station.lines.forEach(l => {
+        const line = linesById[l.line_id];
+        const badge = document.createElement('span');
+        badge.className = 'transfer-badge';
+        badge.style.backgroundColor = line ? line.color : '#888';
+        badge.style.color = line ? line.color : '#888';
+        badge.innerHTML = `<span style="color:#0a0f1c">${l.line_name}</span>`;
+        transfersEl.appendChild(badge);
+      });
+      (details.transfers_extra || []).forEach(name => {
+        const badge = document.createElement('span');
+        badge.className = 'transfer-badge other-rail';
+        badge.textContent = name;
+        transfersEl.appendChild(badge);
+      });
+
+      // ホーム深度(実深度m)
+      const depthsEl = document.getElementById('panel-depths');
+      depthsEl.innerHTML = '';
+      station.lines.forEach(l => {
+        const row = document.createElement('div');
+        row.className = 'depth-row';
+        // 正の深度は高架駅(上社・本郷・藤が丘・上小田井など)
+        const depthText = l.depth >= 0
+          ? `+${l.depth.toFixed(1)} m (高架)`
+          : `${l.depth.toFixed(1)} m`;
+        row.innerHTML = `
+          <span>${l.line_name} ホーム</span>
+          <span class="depth-value">${depthText}</span>
+        `;
+        depthsEl.appendChild(row);
+      });
+
+      // 時刻表リンク: この駅の公式時刻表ページ(新しいタブで開く)
+      document.getElementById('panel-timetable-link').href =
+        TIMETABLE_URL_BASE + encodeURI(station.name_ja);
+
+      // 紹介文(未定義の駅は汎用テンプレート)
+      document.getElementById('panel-info').textContent =
+        details.info ||
+        `${station.name_ja}駅は${station.lines.map(l => l.line_name).join('・')}の駅です。`;
+
+      const panel = document.getElementById('station-panel');
+      panel.classList.add('open');
+      panel.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeStationPanel() {
+      const panel = document.getElementById('station-panel');
+      panel.classList.remove('open');
+      panel.setAttribute('aria-hidden', 'true');
+    }
+
+    function focusStationCamera(pos) {
+      gsap.killTweensOf(camera.position);
+      gsap.killTweensOf(controls.target);
+      controls.enabled = false; // 遷移中の手動操作との競合を防ぐ
+
+      gsap.to(camera.position, {
+        x: pos.x + 30, y: pos.y + 20, z: pos.z + 30,
+        duration: 1.5,
+        ease: 'power2.inOut'
+      });
+      gsap.to(controls.target, {
+        x: pos.x, y: pos.y, z: pos.z,
+        duration: 1.5,
+        ease: 'power2.inOut',
+        onUpdate: () => controls.update(),
+        onComplete: () => {
+          controls.enabled = true;
+          controls.update();
+        }
+      });
+    }
+
+    // ========== 電車カメラ追従モード ==========
+    function setFollowTrain(index) {
+      if (index >= 0 && followTrainIndex < 0) {
+        // 追従開始: 現在の視点を保存し、GSAPズームも中断
+        gsap.killTweensOf(camera.position);
+        gsap.killTweensOf(controls.target);
+        savedCamPos.copy(camera.position);
+        savedCamTarget.copy(controls.target);
+        controls.enabled = false;
+      } else if (index < 0 && followTrainIndex >= 0) {
+        // 追従解除: 保存した自由視点へ即座に復帰
+        camera.position.copy(savedCamPos);
+        controls.target.copy(savedCamTarget);
+        controls.enabled = true;
+        controls.update();
+      }
+      followTrainIndex = index;
+    }
+
+    // 毎フレーム: 先頭車両の斜め後ろ上空にカメラを吸い付ける
+    const _followCamPos = new THREE.Vector3();
+
+    function updateFollowCamera() {
+      const train = trains[followTrainIndex];
+      if (!train) return;
+      const lead = train.cars[0].position;
+      const tangent = train.curve
+        .getTangentAt(THREE.MathUtils.clamp(train.t, 0, 1))
+        .multiplyScalar(train.dir);
+
+      // 進行方向の逆(後方)に15、上に8のオフセット
+      _followCamPos.copy(lead).addScaledVector(tangent, -15);
+      _followCamPos.y += 8;
+
+      camera.position.lerp(_followCamPos, 0.08); // 滑らかに追いつく
+      controls.target.lerp(lead, 0.25);          // 注視点は列車に吸着
+      controls.update();
+    }
+
+    // 駅は「所属するいずれかの路線が表示中」ならラベル・縦線を表示。
+    // ホーム球体は路線ごとに連動して表示/非表示。
+    function updateStationVisibility() {
+      stationEntries.forEach(entry => {
+        let anyVisible = false;
+        entry.lineIds.forEach(lineId => {
+          const visible = lineGroups[lineId].visible;
+          entry.spheresByLine[lineId].visible = visible;
+          if (visible) anyVisible = true;
+        });
+        entry.label.visible = anyVisible;
+        entry.vLine.visible = anyVisible;
+      });
+    }
+
+    // ========== 電車の走行・停車ロジック ==========
+    const STOP_DURATION = 2.5; // 停車秒数
+
+    function updateTrains(delta) {
+      trains.forEach(train => {
+        if (train.state === 'STOPPED') {
+          train.stopTimer -= delta;
+          // 停車中はドア開閉をイメージして車体の発光を明滅させる
+          const pulse = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(performance.now() * 0.008));
+          train.cars.forEach(car => { car.material.emissiveIntensity = pulse; });
+          if (train.stopTimer <= 0) {
+            train.state = 'RUNNING';
+            train.cars.forEach(car => { car.material.emissiveIntensity = 0.5; });
+          }
+          return;
+        }
+
+        const tPrev = train.t;
+        let tNext = train.t + train.dir * train.speed * delta;
+
+        // 区間 [tPrev, tNext] 内に駅があれば、その位置で停車(通過フレーム落ち防止)
+        for (const st of train.stationTs) {
+          if (st === train.lastStopT) continue;
+          // 環状線で1周の継ぎ目(t=0/1)をまたぐフレームは、
+          // 継ぎ目直後の駅(金山)を1周ずらした位置として判定する
+          let target = st;
+          if (train.curve.closed) {
+            if (train.dir > 0 && tNext >= 1 && st < tPrev) target = st + 1;
+            if (train.dir < 0 && tNext < 0 && st > tPrev) target = st - 1;
+          }
+          const crossed = train.dir > 0
+            ? (tPrev < target && tNext >= target)
+            : (tPrev > target && tNext <= target);
+          if (crossed) {
+            tNext = target;
+            train.state = 'STOPPED';
+            train.stopTimer = STOP_DURATION + Math.random();
+            train.lastStopT = st;
+            break;
+          }
+        }
+
+        if (train.curve.closed) {
+          // 環状線(名城線): 折り返さず0-1をラップして周回し続ける
+          if (tNext >= 1) { tNext -= 1; train.lastStopT = null; }
+          if (tNext < 0) { tNext += 1; train.lastStopT = null; }
+        } else {
+          // 終端で折り返し
+          if (tNext >= 1) { tNext = 1; train.dir = -1; train.lastStopT = null; }
+          if (tNext <= 0) { tNext = 0; train.dir = +1; train.lastStopT = null; }
+        }
+
+        train.t = tNext;
+        placeTrainCars(train);
+      });
+    }
+
+    // ========== ループ ==========
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = clock.getDelta();
+
+      updateTrains(delta);
+      updateSearchHighlight();
+
+      if (followTrainIndex >= 0) {
+        updateFollowCamera(); // 追従モード: カメラを列車に吸着
+      } else {
+        controls.update();    // 自由視点: OrbitControlsに任せる
+      }
+
+      // 夜間モードはBloom付きcomposer、昼モードは通常レンダリング
+      if (bloomEnabled) {
+        composer.render();
+      } else {
+        renderer.render(scene, camera);
+      }
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    init();
+  </script>
+</body>
+</html>

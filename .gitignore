@@ -1,0 +1,9 @@
+# macOSの管理ファイル
+.DS_Store
+
+# 開発用ファイル(公開対象外)
+CLAUDE.md
+*-prompt.md
+generate-data.py
+validate-data.py
+validate-timetable-links.py
