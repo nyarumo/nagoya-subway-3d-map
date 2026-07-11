@@ -104,6 +104,20 @@
       cursor: pointer;
     }
 
+    /* ===== 深度誇張スライダー ===== */
+    #depth-slider {
+      width: 100%;
+      margin: 6px 0 2px 0;
+      accent-color: #00ffcc;
+      cursor: pointer;
+    }
+
+    #depth-value {
+      font-size: 0.78rem;
+      color: #00ffcc;
+      text-align: right;
+    }
+
     /* ===== 駅名検索 ===== */
     #station-search {
       width: 100%;
@@ -527,6 +541,11 @@
       .line-toggle {
         margin-bottom: 12px;
       }
+
+      /* スライダーを指でつまみやすく */
+      #depth-slider {
+        height: 34px;
+      }
     }
   </style>
 </head>
@@ -568,6 +587,10 @@
       <input type="checkbox" id="show-depth-ruler" checked>
       深度スケール表示
     </label>
+
+    <div class="control-title">深度誇張 (立体感の強調)</div>
+    <input type="range" id="depth-slider" min="1" max="5" step="0.1" value="1">
+    <div id="depth-value">深さ 1.0倍</div>
 
     <div class="control-title">電車視点 (追従カメラ)</div>
     <select id="train-follow">
@@ -647,6 +670,8 @@
     let composer, bloomPass;    // ポストプロセッシング(Bloom)
     let bloomEnabled = true;    // 夜間モード(ネオン発光)フラグ
     const lineGroups = {};      // line.id -> THREE.Group(チューブ+電車)
+    const lineEntries = [];     // 深度誇張用: 路線ごとのカーブ・チューブ・基準Y座標
+    let depthK = 1.0;           // 深度誇張倍率(1.0=標準表示)
     const stationEntries = [];  // 駅の表示要素(球体・ラベル・縦線)と所属路線
     const stationSpheres = [];  // 駅クリック(Raycast)判定用の球体一覧
     const trains = [];          // 電車アニメーション状態
@@ -1072,6 +1097,8 @@
         })
       );
       shaft.position.y = -shaftHeight / 2;
+      // 深度誇張用: 基準Yを控える。シャフトは位置だけでなく長さも伸ばす
+      shaft.userData = { baseY: shaft.position.y, stretchY: true };
       ruler.add(shaft);
 
       // 5m間隔の目盛りリング(10mごとは大きく・別色で強調)
@@ -1087,6 +1114,7 @@
         );
         ring.rotation.x = Math.PI / 2; // 水平に寝かせてシャフトを取り巻く
         ring.position.y = -d * DEPTH_SCALE;
+        ring.userData.baseY = ring.position.y; // 深度誇張の基準Y
         ruler.add(ring);
 
         // 10mごとの目盛りには深度数値のビルボードラベルを添える
@@ -1094,6 +1122,7 @@
           const text = d === 0 ? '0m (Ground)' : `-${d}m`;
           const label = makeDepthLabel(text);
           label.position.set(4.5, -d * DEPTH_SCALE, 0);
+          label.userData.baseY = label.position.y; // 深度誇張の基準Y
           ruler.add(label);
         }
       }
@@ -1147,7 +1176,8 @@
           roughness: 0.3,
           metalness: 0.4
         });
-        group.add(new THREE.Mesh(tubeGeo, tubeMat));
+        const tubeMesh = new THREE.Mesh(tubeGeo, tubeMat);
+        group.add(tubeMesh);
 
         const glowGeo = new THREE.TubeGeometry(curve, tubeSegs, 1.2, 10, line.loop === true);
         const glowMat = new THREE.MeshBasicMaterial({
@@ -1157,10 +1187,18 @@
           blending: THREE.AdditiveBlending,
           depthWrite: false
         });
-        group.add(new THREE.Mesh(glowGeo, glowMat));
+        const glowMesh = new THREE.Mesh(glowGeo, glowMat);
+        group.add(glowMesh);
 
         scene.add(group);
         lineGroups[line.id] = group;
+
+        // 深度誇張用に、カーブの元のY座標と作り直し対象のチューブを控える
+        lineEntries.push({
+          line, curve, tubeMesh, glowMesh, tubeSegs,
+          isLoop: line.loop === true,
+          baseYs: points.map(p => p.y)
+        });
 
         // この路線上の各駅がカーブ上のどの位置(t)にあるかを事前計算
         const stationTs = computeStationTs(curve, line);
@@ -1181,6 +1219,7 @@
         const entry = st.lines.find(l => l.line_id === line.id);
         const depth = entry ? entry.depth : -15;
         const target = convertTo3DSpace(st.longitude, st.latitude, depth);
+        target.y *= depthK; // 深度誇張中は駅も同じ倍率の位置にある
 
         let bestT = 0, bestDist = Infinity;
         for (let i = 0; i <= SAMPLES; i++) {
@@ -1290,6 +1329,7 @@
           );
           sphere.position.copy(pos);
           sphere.userData.stationId = station.id; // クリック時に駅詳細を引くためのキー
+          sphere.userData.baseY = pos.y;          // 深度誇張の基準Y(1.0倍時の位置)
           scene.add(sphere);
           spheresByLine[l.line_id] = sphere;
           stationSpheres.push(sphere);
@@ -1314,7 +1354,9 @@
 
         stationEntries.push({
           lineIds: station.lines.map(l => l.line_id),
-          spheresByLine, label, vLine
+          spheresByLine, label, vLine,
+          labelBaseY: shallowest.y,  // 深度誇張の基準Y(ラベル用)
+          vLineDeepBaseY: deepestY   // 同(縦点線の下端用)
         });
       });
     }
@@ -1389,6 +1431,14 @@
       select.addEventListener('change', e => {
         setFollowTrain(parseInt(e.target.value, 10));
       });
+
+      // 深度誇張スライダー: 動かしている間リアルタイム反映、
+      // 離した(確定した)ときに電車の停車位置を精密に再計算
+      const depthSlider = document.getElementById('depth-slider');
+      depthSlider.addEventListener('input', () => {
+        setDepthExaggeration(parseFloat(depthSlider.value));
+      });
+      depthSlider.addEventListener('change', recomputeTrainStops);
 
       // 駅名検索: 入力のたびに候補を更新。空にしたらハイライトも解除
       const searchInput = document.getElementById('station-search');
@@ -1481,7 +1531,9 @@
           side: THREE.DoubleSide
         })
       );
-      pillar.position.set(base.x, 25, base.z);
+      // 深度誇張中は、深くなった最深ホームまで届くよう柱の位置と長さも同倍率にする
+      pillar.position.set(base.x, 25 * depthK, base.z);
+      pillar.scale.y = depthK;
       scene.add(pillar);
 
       spheres.forEach(s => s.material.emissive.setHex(0x00ffcc));
@@ -1699,6 +1751,71 @@
         });
         entry.label.visible = anyVisible;
         entry.vLine.visible = anyVisible;
+      });
+    }
+
+    // ========== 深度誇張(スライダー) ==========
+    // 元データは実寸のまま、表示中の各要素のY座標にだけ倍率を掛ける方式。
+    // 1.0倍のときは起動時とまったく同じ表示になる
+    function setDepthExaggeration(k) {
+      depthK = k;
+      document.getElementById('depth-value').textContent = `深さ ${k.toFixed(1)}倍`;
+
+      // 駅の球体・駅名ラベル・縦点線(すべて同じ倍率で一緒に動かす)
+      stationSpheres.forEach(s => { s.position.y = s.userData.baseY * k; });
+      stationEntries.forEach(entry => {
+        entry.label.position.y = entry.labelBaseY * k + 6; // ラベルは常にホームの6上
+        const pos = entry.vLine.geometry.attributes.position;
+        pos.setY(1, entry.vLineDeepBaseY * k);
+        pos.needsUpdate = true;
+        entry.vLine.computeLineDistances();
+      });
+
+      // 路線: カーブのY座標を掛け直し、チューブを作り直す(断面の太さは変えない)。
+      // 電車は同じカーブ上を走っているので自動的に誇張後の線路に乗る
+      lineEntries.forEach(entry => {
+        entry.curve.points.forEach((p, i) => { p.y = entry.baseYs[i] * k; });
+        entry.curve.updateArcLengths();
+        entry.tubeMesh.geometry.dispose();
+        entry.tubeMesh.geometry =
+          new THREE.TubeGeometry(entry.curve, entry.tubeSegs, 0.5, 10, entry.isLoop);
+        entry.glowMesh.geometry.dispose();
+        entry.glowMesh.geometry =
+          new THREE.TubeGeometry(entry.curve, entry.tubeSegs, 1.2, 10, entry.isLoop);
+      });
+
+      // 電車: カーブ全長が変わるので車間と速度を換算し直す
+      trains.forEach(train => {
+        const len = train.curve.getLength();
+        train.spacingT = (CAR_LENGTH + CAR_GAP) / len;
+        train.speed = 6.0 / len;
+      });
+
+      // 深度定規: 目盛り・数値を誇張後の正しい深さ位置へ
+      depthRulerGroup.traverse(obj => {
+        if (obj.userData.baseY === undefined) return;
+        obj.position.y = obj.userData.baseY * k;
+        if (obj.userData.stretchY) obj.scale.y = k;
+      });
+
+      // 検索ハイライトの光の柱
+      if (searchHighlight) {
+        searchHighlight.pillar.position.y = 25 * k;
+        searchHighlight.pillar.scale.y = k;
+      }
+    }
+
+    // 電車の停車位置(カーブ上の割合t)の再計算。
+    // 全駅×2000サンプルの走査で重いため、スライダーを離したときだけ行う
+    function recomputeTrainStops() {
+      lineEntries.forEach(entry => {
+        const ts = computeStationTs(entry.curve, entry.line);
+        trains.forEach(train => {
+          if (train.curve === entry.curve) {
+            train.stationTs = ts;
+            train.lastStopT = null;
+          }
+        });
       });
     }
 
