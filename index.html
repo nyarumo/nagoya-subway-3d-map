@@ -23,6 +23,11 @@
       z-index: 1;
     }
 
+    /* ブラウザ標準のピンチ拡大等と競合させず、タッチを3D操作に専念させる */
+    #canvas-container canvas {
+      touch-action: none;
+    }
+
     .ui-panel {
       position: absolute;
       z-index: 10;
@@ -384,6 +389,106 @@
       color: #00ffff;
       letter-spacing: 2px;
     }
+
+    /* ===== スマホ用レイアウト (768px以下のときだけ適用。PCには影響しない) ===== */
+    #mobile-topbar {
+      display: none; /* PCでは非表示。下のメディアクエリ内でのみ表示する */
+    }
+
+    @media (max-width: 768px) {
+      /* 画面上部のアイコンバー(メニュー・検索) */
+      #mobile-topbar {
+        display: flex;
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        gap: 10px;
+        z-index: 50; /* ドロワーより上に置き、開いていても☰で閉じられる */
+      }
+
+      .topbar-btn {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: rgba(10, 10, 20, 0.85);
+        border: 1px solid #1f3d7a;
+        box-shadow: 0 0 12px rgba(31, 61, 122, 0.5);
+        backdrop-filter: blur(8px);
+        color: #00ffff;
+        font-size: 1.2rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      /* 操作パネル: 常設をやめて左からのドロワー(引き出し)にする */
+      #control-panel {
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(85vw, 320px);
+        overflow-y: auto;
+        border-radius: 0 8px 8px 0;
+        transform: translateX(-110%);
+        transition: transform 0.3s ease;
+        z-index: 40;
+      }
+
+      #control-panel.open {
+        transform: translateX(0);
+      }
+
+      /* 凡例(マウス前提の説明)はスマホでは表示しない */
+      #legend {
+        display: none;
+      }
+
+      /* 駅情報パネル: 右からではなく画面下半分のシートにする */
+      #station-panel {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: 50%;
+        border-left: none;
+        border-top: 1px solid rgba(0, 255, 204, 0.3);
+        box-shadow: 0 -12px 40px rgba(0, 255, 204, 0.08);
+        transform: translateY(105%);
+        transition: transform 0.3s ease;
+      }
+
+      #station-panel.open {
+        transform: translateY(0);
+      }
+
+      .panel-header {
+        padding: 14px 18px 10px 18px;
+      }
+
+      .panel-header h2 {
+        font-size: 1.3rem;
+      }
+
+      /* 指で押しやすい大きさに拡大 */
+      #panel-close {
+        width: 44px;
+        height: 44px;
+        top: 10px;
+        right: 10px;
+      }
+
+      #panel-timetable-link {
+        padding: 14px 12px;
+      }
+
+      .search-item {
+        padding: 12px 10px;
+      }
+
+      .line-toggle {
+        margin-bottom: 12px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -394,6 +499,12 @@
   </div>
 
   <div id="canvas-container"></div>
+
+  <!-- スマホ用の上部アイコンバー(PCでは非表示) -->
+  <div id="mobile-topbar">
+    <button class="topbar-btn" id="menu-toggle" title="メニュー">☰</button>
+    <button class="topbar-btn" id="search-toggle" title="駅名検索">&#128269;</button>
+  </div>
 
   <div id="control-panel" class="ui-panel">
     <h1>NAGOYA SUBWAY 3D</h1>
@@ -655,7 +766,11 @@
       camera.position.set(150, 320, 520);
 
       renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setPixelRatio(window.devicePixelRatio);
+      // スマホは高解像度画面でのGPU負荷(発熱・カクつき)を抑えるため描画解像度に上限を設ける
+      const isMobile = window.matchMedia('(max-width: 768px)').matches;
+      renderer.setPixelRatio(isMobile
+        ? Math.min(window.devicePixelRatio, 1.5)
+        : window.devicePixelRatio);
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setClearColor(scene.fog.color);
       container.appendChild(renderer.domElement);
@@ -720,14 +835,29 @@
       }
 
       window.addEventListener('resize', onWindowResize);
-      // ドラッグ(視点操作)後のclickでは駅ズームを発火させないため、押下位置を記録
+      // ドラッグ(視点操作)後に駅ズームを発火させないため、押下位置を記録
       window.addEventListener('pointerdown', e => {
+        if (!e.isPrimary) return; // ピンチ操作の2本目の指は無視
         pointerDownX = e.clientX;
         pointerDownY = e.clientY;
       });
-      window.addEventListener('click', onSceneClick);
+      // クリック/タップの確定は click ではなく pointerup で拾う。
+      // (キャンバス上のタッチはOrbitControlsが既定動作を止めるためclickが発生せず、
+      //  スマホで駅タップが効かなくなる。pointerupはマウス・タッチ共通で必ず発生する)
+      window.addEventListener('pointerup', onSceneClick);
       // サイドパネルの「×」ボタンで閉じる
       document.getElementById('panel-close').addEventListener('click', closeStationPanel);
+
+      // スマホ用: ☰でメニュー開閉、🔍はメニューを開いて検索欄にフォーカス
+      const controlPanel = document.getElementById('control-panel');
+      document.getElementById('menu-toggle').addEventListener('click', () => {
+        controlPanel.classList.toggle('open');
+      });
+      document.getElementById('search-toggle').addEventListener('click', () => {
+        controlPanel.classList.add('open');
+        document.getElementById('station-search').focus();
+      });
+
       animate();
     }
 
@@ -1277,6 +1407,8 @@
       const sphere = stationSpheres.find(s => s.userData.stationId === stationId);
       if (!sphere) return;
       exitFollowMode();
+      // スマホ用ドロワーを閉じてマップと駅情報を見せる(PCでは何も起きない)
+      document.getElementById('control-panel').classList.remove('open');
       focusStationCamera(sphere.position);
       openStationPanel(stationId);
       setStationHighlight(stationId);
@@ -1341,13 +1473,20 @@
       renderer.setClearColor(bg);
     }
 
-    // ========== 駅クリック → GSAPスムーズズーム + 駅情報パネル ==========
+    // ========== 駅クリック/タップ → GSAPスムーズズーム + 駅情報パネル ==========
     function onSceneClick(event) {
-      // UIパネル・サイドパネル上のクリック、またはドラッグ操作(5px以上の移動)は無視
+      // 左クリック・タッチ以外(右クリック等)と、ピンチ中の2本目の指は無視
+      if (event.button !== 0) return;
+      if (!event.isPrimary) return;
+      // UIパネル・サイドパネル・スマホ用ボタン上のクリック、またはドラッグ操作(5px以上の移動)は無視
       if (event.target.closest('.ui-panel')) return;
       if (event.target.closest('#station-panel')) return;
+      if (event.target.closest('#mobile-topbar')) return;
       const moved = Math.hypot(event.clientX - pointerDownX, event.clientY - pointerDownY);
       if (moved > 5) return;
+
+      // マップへのタップ/クリックが確定したら、スマホ用ドロワーは閉じる(PCでは何も起きない)
+      document.getElementById('control-panel').classList.remove('open');
 
       pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
