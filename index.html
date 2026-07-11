@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>名古屋市営地下鉄 3D路線マップ</title>
   <style>
     body {
@@ -37,6 +37,7 @@
       border-radius: 8px;
       padding: 16px 20px;
       backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px); /* iOS Safari用 */
     }
 
     #control-panel {
@@ -396,6 +397,19 @@
     }
 
     @media (max-width: 768px) {
+      /* ページ自体を完全に固定する。
+         iOS Safariはキーボード表示等で画面が僅かにズレ、その位置を
+         リロード後も復元する癖があり、固定ボタンが画面外に消えることがある。
+         スクロールの余地を無くすことでこのズレを根絶する */
+      html, body {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+
       /* 画面上部のアイコンバー(メニュー・検索) */
       #mobile-topbar {
         display: flex;
@@ -414,6 +428,7 @@
         border: 1px solid #1f3d7a;
         box-shadow: 0 0 12px rgba(31, 61, 122, 0.5);
         backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px); /* iOS Safari用 */
         color: #00ffff;
         font-size: 1.2rem;
         line-height: 1;
@@ -504,6 +519,7 @@
   <div id="mobile-topbar">
     <button class="topbar-btn" id="menu-toggle" title="メニュー">☰</button>
     <button class="topbar-btn" id="search-toggle" title="駅名検索">&#128269;</button>
+    <button class="topbar-btn" id="reload-btn" title="再読み込み">&#8635;</button>
   </div>
 
   <div id="control-panel" class="ui-panel">
@@ -857,6 +873,11 @@
         controlPanel.classList.add('open');
         document.getElementById('station-search').focus();
       });
+      // ↻ボタン: マップ上では「引っ張って更新」が使えない(1本指=回転のため)ので代替を用意
+      document.getElementById('reload-btn').addEventListener('click', () => location.reload());
+
+      // iOS Safariがリロード時に復元する僅かなスクロールズレを打ち消す
+      window.scrollTo(0, 0);
 
       animate();
     }
